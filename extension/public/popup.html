@@ -60,6 +60,7 @@
         <div id="meterBar" class="meter-fill"></div>
       </div>
       <div id="errorBox" class="error-box hidden"></div>
+      <div class="field-hint">云端识别会发送音频，联网翻译会发送文本。开启「自动开」后，列表内站点可自动调用服务并产生费用。</div>
       <button id="toggleBtn" class="primary-btn" type="button">开始识别当前标签页</button>
 
       <div class="quick-bar">
@@ -80,13 +81,13 @@
         <label class="quick-toggle" title="在白名单外语视频站自动启动字幕">
           <span>自动开</span>
           <span class="switch mini">
-            <input type="checkbox" id="autoStartEnabled" checked />
+            <input type="checkbox" id="autoStartEnabled" />
             <span class="switch-track"></span>
           </span>
         </label>
       </div>
       <div id="siteRow" class="site-row hidden">
-        <span class="site-row-label">当前站点自动开</span>
+        <span class="site-row-label">自动启动站点列表</span>
         <button id="toggleSiteBtn" class="site-chip" type="button" title="点击将当前网站加入/移出自动开启列表"></button>
       </div>
     </section>
@@ -130,9 +131,9 @@
             <label for="translationPreset">翻译引擎</label>
             <select id="translationPreset">
               <option value="openai">OpenAI（大模型高质量）</option>
-              <option value="google">Google 翻译（浏览器免费 · 免 Key）</option>
-              <option value="microsoft">微软 Edge 翻译（浏览器免费 · 免 Key）</option>
-              <option value="chatecnu">ChatECNU（华东师大）</option>
+              <option value="google">Google 翻译（联网，免 Key）</option>
+              <option value="microsoft">微软 Edge 翻译（联网，免 Key）</option>
+              <optgroup label="其他兼容服务"><option value="chatecnu">ChatECNU（需使用资格）</option></optgroup>
               <option value="local_kobold">本地 Koboldcpp</option>
               <option value="local_llama">本地 llama.cpp</option>
               <option value="custom">自定义 OpenAI 兼容 API</option>
@@ -140,7 +141,7 @@
           </div>
 
           <div id="browserMtHint" class="field-hint hidden">
-            免费内置翻译无需 API Key，可用于原生字幕与网页双语翻译；无字幕视频/播客语音转写仍可填写下方 OpenAI Key。
+            联网翻译无需 API Key，会将字幕或网页段落发送至所选服务商。无字幕视频转写可使用 OpenAI 或本地 MLX。
           </div>
 
           <div class="field-row">

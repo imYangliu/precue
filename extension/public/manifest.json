@@ -8,6 +8,7 @@
     "tabCapture",
     "offscreen",
     "storage",
+    "alarms",
     "activeTab",
     "scripting",
     "webRequest"

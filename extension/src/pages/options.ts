@@ -16,8 +16,8 @@ import { initPlaybackUI } from "./lookahead-ui.ts";
 
 const PRESET_NAMES: Record<TranslationPreset, string> = {
   openai: "OpenAI",
-  google: "Google 翻译（免费）",
-  microsoft: "微软 Edge 翻译（免费）",
+  google: "Google 翻译（联网，免 Key）",
+  microsoft: "微软 Edge 翻译（联网，免 Key）",
   chatecnu: "ChatECNU",
   local_kobold: "Koboldcpp",
   local_llama: "llama.cpp",
@@ -92,6 +92,7 @@ const els = {
   translationEnabled: $<HTMLInputElement>("translationEnabled"),
   aiSegmentationEnabled: $<HTMLInputElement>("aiSegmentationEnabled"),
   speakerDiarization: $<HTMLInputElement>("speakerDiarization"),
+  traceBodyEnabled: $<HTMLInputElement>("traceBodyEnabled"),
   autoStartEnabled: $<HTMLInputElement>("autoStartEnabled"),
   autoStartSites: $<HTMLTextAreaElement>("autoStartSites"),
   siteCountBadge: document.getElementById("siteCountBadge"),
@@ -252,7 +253,8 @@ const FIELD_SPECS: readonly FieldDescriptor[] = [
   }),
   checkboxField("translationEnabled", els.translationEnabled, "translationEnabled", true),
   checkboxField("aiSegmentationEnabled", els.aiSegmentationEnabled, "aiSegmentationEnabled", true),
-  checkboxField("autoStartEnabled", els.autoStartEnabled, "autoStartEnabled", true),
+  checkboxField("traceBodyEnabled", els.traceBodyEnabled, "traceBodyEnabled"),
+  checkboxField("autoStartEnabled", els.autoStartEnabled, "autoStartEnabled"),
   checkboxField("speakerDiarization", els.speakerDiarization, "speakerDiarization"),
   selectField("runMode", els.runMode, "runMode", "cloud"),
   {
@@ -756,8 +758,8 @@ els.testEcnuBtn.addEventListener("click", () => void testProvider("chatecnu", el
 els.testCustomBtn.addEventListener("click", () => void testProvider("custom", els.customFeedback, els.testCustomBtn));
 
 els.useOpenaiBtn.addEventListener("click", () => void activateProvider("openai", "OpenAI Platform"));
-els.useGoogleBtn.addEventListener("click", () => void activateProvider("google", "Google 翻译（免费免 Key）"));
-els.useMicrosoftBtn.addEventListener("click", () => void activateProvider("microsoft", "微软 Edge 翻译（免费免 Key）"));
+els.useGoogleBtn.addEventListener("click", () => void activateProvider("google", "Google 翻译（联网，免 Key）"));
+els.useMicrosoftBtn.addEventListener("click", () => void activateProvider("microsoft", "微软 Edge 翻译（联网，免 Key）"));
 els.useEcnuBtn.addEventListener("click", () => void activateProvider("chatecnu", "ChatECNU（华东师大）"));
 els.useKoboldBtn.addEventListener("click", () => void activateProvider("local_kobold", "本地 Koboldcpp"));
 els.useLlamaBtn.addEventListener("click", () => void activateProvider("local_llama", "本地 llama.cpp"));

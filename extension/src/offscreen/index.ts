@@ -163,6 +163,7 @@ function createCaptureSession(sessionId: string, unregister: () => void, deps: O
   let cloudEngine: ActiveCloudEngine | null = null;
   let currentTabId: number | null = null;
   let currentMode: RunMode = "cloud";
+  let backendToken = "";
   let currentBackendUrl: string = MODEL_DEFAULTS.backendUrl;
   let isCapturing = false;
   let reconnectTimer: ReturnType<typeof setTimeout> | null = null;
@@ -355,9 +356,9 @@ function createCaptureSession(sessionId: string, unregister: () => void, deps: O
       "&translate=" +
       (captureConfig?.translationEnabled !== false);
     try {
-      ws = new WebSocket(wsUrl);
-    } catch (err) {
-      emitStreamEvent({ type: "error", message: `无法连接本地后端 (${wsUrl}): ${(err as Error).message}` });
+      ws = new WebSocket(wsUrl, localAudioProtocols(wsUrl, backendToken));
+    } catch {
+      emitStreamEvent({ type: "error", message: "无法连接本地后端，请检查本机地址和配对令牌。" });
       return;
     }
     ws.binaryType = "arraybuffer";
@@ -371,7 +372,7 @@ function createCaptureSession(sessionId: string, unregister: () => void, deps: O
     ws.onerror = () =>
       emitStreamEvent({
         type: "error",
-        message: "本地 STT 服务连接失败，请确认已运行 ./start.sh 或切换为纯云端模式。",
+        message: "本地 STT 连接失败，请检查配对令牌并确认已运行 ./start.sh。",
       });
     ws.onclose = () => {
       ws = null;
@@ -385,11 +386,13 @@ function createCaptureSession(sessionId: string, unregister: () => void, deps: O
     tabId: number;
     runMode?: RunMode;
     backendUrl?: string;
+    backendToken?: string;
     cloudConfig?: Partial<RuntimeCloudConfig>;
   }): Promise<{ ok: boolean; error?: string }> {
     await stopCapture(false);
     currentTabId = params.tabId;
     currentMode = params.runMode || "cloud";
+    backendToken = params.backendToken || "";
     currentBackendUrl = params.backendUrl || MODEL_DEFAULTS.backendUrl;
     isCapturing = true;
 
@@ -517,6 +520,7 @@ function createCaptureSession(sessionId: string, unregister: () => void, deps: O
     disconnectSocket();
 
     await cleanupMedia();
+    backendToken = "";
     currentTabId = null;
 
     if (notify) {
@@ -603,4 +607,14 @@ function createCaptureSession(sessionId: string, unregister: () => void, deps: O
   };
   const live = () => isCapturing && Boolean(mediaStream?.getAudioTracks().some(t => t.readyState === "live"));
   return { sessionId, handle, live };
+}
+
+export function localAudioProtocols(wsUrl: string, token: string): string[] {
+  const url = new URL(wsUrl);
+  if (!token || !["ws:", "wss:"].includes(url.protocol) ||
+      !["localhost", "127.0.0.1", "[::1]"].includes(url.hostname) || url.username || url.password) {
+    throw new Error("本地语音连接需要本机地址与配对令牌");
+  }
+  const hex = Array.from(new TextEncoder().encode(token), b => b.toString(16).padStart(2, "0")).join("");
+  return ["precue.audio.v1", "precue.auth." + hex];
 }

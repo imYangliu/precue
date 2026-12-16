@@ -51,7 +51,7 @@ if (hasAndroid) {
 }
 
 // Check the implementation loaded by Python, not a substring in a source file.
-const venvPy = resolve(root, "backend/.venv/bin/python");
+const venvPy = resolve(root, "backend/.venv", process.platform === "win32" ? "Scripts/python.exe" : "bin/python");
 const py = process.env.PANSUB_PYTHON || (existsSync(venvPy) ? venvPy : "python3");
 const actual = JSON.parse(execFileSync(py, ["-c", `
 from typing import get_args

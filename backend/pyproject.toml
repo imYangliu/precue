@@ -1,7 +1,7 @@
 [project]
 name = "pansub"
 version = "0.1.0"
-description = "PanSub local Apple Silicon MLX Whisper ASR + real-time bilingual subtitle backend"
+description = "PreCue local Apple Silicon MLX Whisper ASR + real-time bilingual subtitle backend"
 license = { text = "AGPL-3.0-or-later" }
 requires-python = ">=3.11,<3.14"
 dependencies = [
@@ -39,3 +39,4 @@ path = "hatch_build.py"
 asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "function"
 testpaths = ["tests"]
+pythonpath = ["src"]

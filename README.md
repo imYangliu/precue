@@ -1,6 +1,8 @@
-# PreCue — Lookahead Bilingual Subtitles & Web Translator（Chrome 插件 + Apple Silicon MLX）
+# PreCue · 视频双语字幕与网页翻译
 
-默认使用纯云端模式，OpenAI 翻译模型为 `gpt-6.1-terra`。也支持 ChatECNU、自定义兼容接口和本地 MLX Whisper。
+**简体中文** · [English](README.en.md) · [隐私与权限](PRIVACY.md) · [安全报告](SECURITY.md) · [参与贡献](CONTRIBUTING.md)
+
+默认使用纯云端模式，OpenAI 翻译模型为 `gpt-6.1-terra`。快速翻译使用 `gpt-6-luna`。模型可用性和费用取决于账号。也支持其他兼容接口和本地 MLX Whisper。
 
 在 YouTube 播放器的 CC 旁点击 **译**。自动模式依次尝试以下来源。
 
@@ -15,6 +17,10 @@
 ---
 
 ## 快速开始
+
+构建扩展需要 Chrome、Node.js 22.18+（建议 22.x 最新补丁版）和 npm。云端模式无需 Python。仅本地 MLX 模式和开发测试需要 [uv](https://docs.astral.sh/uv/getting-started/installation/) 与 Python 3.12。MLX 推理需要 Apple Silicon Mac。
+
+**首次使用前**请确认服务商与价格。音频识别、字幕或网页翻译、配音会分别发送音频或文本给所选服务商。新安装默认关闭外语视频自动启动和 Trace 正文记录。开启自动启动后，预置和订阅站点可能在播放时产生 API 费用。升级保留已有自动启动配置，可在设置的「通用与字幕」中关闭。追踪统计最多保留 120 条，7 天过期。开启正文记录后可能保存提示词、上下文和输出，可在「隐私、缓存与重置」关闭并保存。
 
 ### 1. 选择识别模式
 
@@ -33,17 +39,17 @@ chmod +x start.sh
 
 ### 2. 构建并在 Chrome 中加载插件
 
-首次使用或修改 `extension/src/` 后，先安装依赖并构建扩展产物（esbuild 约 20ms 完成）：
+首次使用时在仓库根目录安装锁定依赖，修改源码后重新构建。
 
 ```bash
-npm --prefix extension install
+npm --prefix extension ci
 npm run build
 # 开发期热构建：npm run watch
 ```
 
 扩展构建不再读取或嵌入 .env.local 中的密钥。升级后请在设置页检查已保存的服务密钥，缺失时重新填写。曾分发含密钥的旧包时，请在对应服务商处轮换密钥。
 
-使用本地 MLX 时，启动后端后将 backend/.pansub-token 的内容填入扩展设置页的“本地 MLX 配对令牌”。也可在后端环境中指定 PANSUB_CONFIG_TOKEN。配置写入需使用 Bearer 令牌。仅支持向本机同步。设置页保存的是默认配置，弹窗更新指定标签页。
+使用本地 MLX 时，启动后端后将 backend/.pansub-token 的内容填入扩展设置页的“本地 MLX 配对令牌”。也可在后端环境中指定 PANSUB_CONFIG_TOKEN。除最小化的健康检查和跨域预检外，所有接口均需配对。HTTP 使用 Bearer，浏览器 WebSocket 在握手时传递令牌。请同步更新扩展、重启后端。仅支持向本机同步。设置页保存的是默认配置，弹窗更新指定标签页。
 
 1. 打开 Chrome 地址栏输入 `chrome://extensions/`
 2. 打开右上角 **开发者模式（Developer mode）**
@@ -52,7 +58,7 @@ npm run build
 
 建议点击浏览器右上角拼图图标，将 **PreCue** 固定到工具栏方便随时开关。
 
-### 3. 配置翻译 Key（OpenAI / ChatECNU / 本地 HY-MT2-7B）
+### 3. 配置翻译服务
 
 点击浏览器工具栏的 **PreCue** 图标打开设置面板：
 
@@ -60,15 +66,14 @@ npm run build
   - 翻译后端预设选 `OpenAI Platform`
   - Base URL：`https://api.openai.com/v1`
   - 模型默认使用 `gpt-6.1-terra`。升级时只迁移旧版 OpenAI 默认值，之后可手动改回。
-  - 填入你的 OpenAI API Key，点 **保存配置** -> **测试翻译**
-- **使用 ChatECNU（华东师范大学）**：
-  - 翻译后端预设选 `ChatECNU (华东师大)`
-  - Base URL：`https://chat.ecnu.edu.cn/open/api/v1`
-  - 模型：`ecnu-plus`（推荐，并发上限 5、响应快）或 `ecnu-max`
-  - 填入你的 ChatECNU API Key，点 **保存配置** -> **测试翻译**
+  - 填入你的 OpenAI API Key，保存配置后测试翻译。
 - **使用本地 `HY-MT2-7B`（Koboldcpp / llama-server）**：
   - 先用 Koboldcpp（默认端口 `5001`）或 `llama-server`（默认端口 `8080`）加载 `HY-MT2-7B` 的 **Q4_K_M GGUF**
   - 预设选择 `本地 Koboldcpp (HY-MT2-7B)` 或 `本地 llama.cpp (HY-MT2-7B)`，API Key 留空即可（后端会自动针对 `HY-MT` 模型启用专用提示词格式）
+
+#### 其他兼容服务
+
+自定义服务需支持 OpenAI 兼容接口。请核对地址后使用该服务单独签发的密钥。ChatECNU 仅供具有华东师范大学相应接口使用资格的用户选用，地址为 `https://chat.ecnu.edu.cn/open/api/v1`，模型可选 `ecnu-plus` 或 `ecnu-max`，额度以服务方为准。
 
 > 扩展配置保存在浏览器本地。本地 MLX 模式还会在保存时向后端同步识别和翻译参数。
 
@@ -146,7 +151,7 @@ npm run build
 
 ```text
 precue/
-├── LICENSE                     # GNU AGPL-3.0 开源协议
+├── LICENSE                     # AGPL-3.0-or-later 开源协议
 ├── package.json                # 根脚本（build / watch / typecheck / verify:shared / test）
 ├── start.sh                    # 一键启动本地后端
 ├── .env.example                # 后端环境变量配置示例
@@ -197,33 +202,30 @@ precue/
 
 ## 回归测试与校验
 
-在项目根目录运行一键全量校验（构建 + TypeScript 严格检查 + 跨端 spec 校验 + 扩展单测与 Chromium E2E + 后端 pytest）：
+在仓库根目录使用 Node.js 22.18+、npm、uv 和 Python 3.12。Playwright Core 1.66.0 已锁定在扩展开发依赖中。以下命令适用于 macOS 和 Linux 的 Bash，建议使用全新虚拟环境。
 
 ```bash
+npm --prefix extension ci
+extension/node_modules/.bin/playwright-core install chromium
+# Linux 缺少系统库时在上条命令末尾追加 --with-deps
+uv python install 3.12
+(
+  cd backend
+  uv venv --python 3.12
+  uv export --locked --extra dev --no-emit-project --prune mlx-whisper | uv pip install --require-hashes -r -
+)
 npm test
 ```
 
-也可以按需单独运行：
+上述跨平台测试从 `backend/uv.lock` 导出依赖并排除 MLX，使用模拟识别引擎。Apple Silicon Mac 如需同时运行真实本地识别，改用 `cd backend && uv sync --locked --python 3.12 --extra dev` 代替括号内的环境准备步骤，再回到根目录执行 `npm test`。已有本地环境时请勿重复创建。运行 `./start.sh` 更新环境后如缺少 pytest，请重新同步 dev 依赖。
 
-```bash
-npm run typecheck      # TypeScript 严格类型检查
-npm run verify:shared  # 校验 shared/ 与 Android / Backend 一致性
-npm run test:ext       # 构建并运行全部扩展测试（含 Playwright Chromium E2E）
-npm run test:backend   # 运行 Python 后端 pytest
-```
-
-浏览器用例需要 Playwright 的 Chromium，可使用 PATH 上的 `playwright-cli` 或本地 `playwright-core`。如需准备独立环境，可执行以下命令：
-
-```bash
-test_dir="$(mktemp -d)"
-npm install --prefix "$test_dir" playwright-core
-"$test_dir/node_modules/.bin/playwright-core" install chromium
-NODE_PATH="$test_dir/node_modules" npm run test:ext
-```
+`npm test` 依次执行 `build`、`typecheck`、`verify:shared`、`test:ext` 和 `test:backend`。共享校验默认检查 Python 和扩展，仅在 Android 文件存在时附加检查。保留的内部包名 `pansub`、`pansub-extension`、存储键和 `PANSUB_` 环境变量用于兼容旧配置。
 
 浏览器用例在本地构造播放器和媒体事件，无需登录 X 或配置模型密钥。多页用例会实际加载 `extension/dist/` 未打包扩展，使用合成音频与模拟 WebSocket 验证 AudioWorklet 的路由和释放。线上字幕服务、实际捕获授权和直播延迟需另行验证。
 
 ### 真实 YouTube / X 端到端自动化验证
+
+真实测试会联网并可能产生费用。按 [.env.example](.env.example) 说明在根目录 `.env.local` 配置 `PANSUB_DEFAULT_OPENAI_KEY`。后端另读 `.env`。请用独立测试账号，勿公开截图或日志。
 
 使用 Playwright 内置的 Google Chrome for Testing（完整 H.264 / AAC / VP9 / MSE 编解码）真实加载 `extension/dist/` 并驱动真实 YouTube / X 页面、点击播放器 **译** 按钮、校验字幕渲染与几何位置、配音压低/恢复、Trace 与缓存落盘：
 
@@ -249,4 +251,4 @@ npm run e2e:live -- --only podcast --media-url "https://www.thisamericanlife.org
 
 ## 开源协议
 
-本项目基于 [GNU Affero General Public License v3.0 (AGPL-3.0)](./LICENSE) 开源。
+本项目基于 [GNU Affero General Public License v3.0 或更新版本（AGPL-3.0-or-later）](./LICENSE) 开源。

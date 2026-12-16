@@ -4,6 +4,11 @@ __pycache__/
 .pytest_cache/
 .env
 .env.local
+.env.*
+!.env.example
+*.har
+*.pcap
+*.pem
 backend/config.local.json
 backend/.pansub-token
 extension/local-secrets.js

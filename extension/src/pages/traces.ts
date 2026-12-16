@@ -208,10 +208,11 @@ function renderDetail(): void {
     els.dErrorBanner.textContent = t.error;
     els.dErrorBanner.classList.remove("hidden");
   } else {
+    els.dErrorBanner.textContent = "";
     els.dErrorBanner.classList.add("hidden");
   }
 
-  els.dInput.textContent = typeof t.input === "string" ? t.input : JSON.stringify(t.input, null, 2);
+  els.dInput.textContent = (typeof t.input === "string" ? t.input : JSON.stringify(t.input, null, 2)) || "(未记录输入)";
   els.dRawOutput.textContent = t.rawOutput || "(无原始输出)";
 
   els.dParsedTable.innerHTML = "";
@@ -250,7 +251,7 @@ function renderDetail(): void {
   els.tabContext.textContent = `上下文 Context (${Math.floor(ctx.length / 2)} 轮)`;
   els.contextSummary.textContent = ctx.length
     ? `本次请求共携带 ${ctx.length} 条历史消息（${Math.floor(ctx.length / 2)} 轮对话）作为前缀缓存上下文`
-    : "本次调用未携带多轮历史上下文（首轮或非对话接口）";
+    : "未记录多轮上下文";
   els.dContextList.innerHTML = "";
   if (!ctx.length) {
     const empty = document.createElement("div");
@@ -275,7 +276,7 @@ function renderDetail(): void {
   const sp = t.systemPrompt || "";
   els.systemSummary.textContent = sp
     ? `System Prompt · ${sp.length} 字符（约 ${Math.round(sp.length * 0.7)} tokens）· Hash ${t.systemPromptHash}`
-    : "本次调用不含 System Prompt（如 ASR / Realtime 端点）";
+    : "未记录 System Prompt";
   els.dSystemPrompt.textContent = sp || "(无 System Prompt)";
   els.dRawJson.textContent = JSON.stringify(t, null, 2);
 }
@@ -347,7 +348,7 @@ els.exportAllBtn.addEventListener("click", () => {
   a.href = URL.createObjectURL(blob);
   const d = new Date();
   const p = (n: number) => String(n).padStart(2, "0");
-  a.download = `pansub-traces-${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}.json`;
+  a.download = `precue-traces-${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}.json`;
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 5000);
 });
@@ -369,13 +370,15 @@ els.clearBtn.addEventListener("click", async () => {
 async function load(): Promise<void> {
   const res = (await chrome.runtime.sendMessage({ type: "GET_TRACES" }).catch(() => null)) as {
     ok?: boolean;
+    bodyEnabled?: boolean;
     traces?: TraceRecord[];
     prompts?: Record<string, string>;
   } | null;
   if (res?.ok) {
+    $("bodyMode").textContent = res.bodyEnabled ? "已开启正文记录" : "仅记录统计，正文已关闭";
     traces = res.traces || [];
     prompts = res.prompts || {};
-    if (!selectedId && traces.length) selectedId = traces[traces.length - 1].id;
+    if (!traces.some(t => t.id === selectedId)) selectedId = traces.at(-1)?.id || null;
     renderKPIs();
     renderList();
     renderDetail();
@@ -384,27 +387,9 @@ async function load(): Promise<void> {
 
 els.refreshBtn.addEventListener("click", () => void load());
 
-chrome.runtime.onMessage.addListener((msg, sender) => {
-  if (sender.id !== chrome.runtime.id || sender.tab || sender.url !== chrome.runtime.getURL("background.js")) return;
-  if (msg?.type === "TRACE_ADDED" && typeof msg.trace?.id === "string" && typeof msg.trace.kind === "string") {
-    if (msg.trace.systemPromptHash && msg.systemPrompt) {
-      prompts[msg.trace.systemPromptHash] = msg.systemPrompt;
-    }
-    const wasLatest = !selectedId || (traces.length > 0 && selectedId === traces[traces.length - 1].id);
-    traces.push(msg.trace);
-    if (traces.length > 120) traces.shift();
-    if (wasLatest) selectedId = msg.trace.id;
-    renderKPIs();
-    renderList();
-    renderDetail();
-  } else if (msg?.type === "TRACES_CLEARED") {
-    traces = [];
-    prompts = {};
-    selectedId = null;
-    renderKPIs();
-    renderList();
-    renderDetail();
-  }
+// Reload the authoritative, TTL-filtered view across windows and policy changes.
+chrome.storage.onChanged.addListener((changes, area) => {
+  if (area === "local" && (changes.configStore || changes.llmTraces || changes.llmPrompts)) void load();
 });
 
 void load();

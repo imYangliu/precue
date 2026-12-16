@@ -23,7 +23,7 @@ const { chromium } = playwright();
 const path = name => fileURLToPath(new URL("../dist/" + name, import.meta.url));
 const manifest = JSON.parse(readFileSync(path("manifest.json")));
 const root = "#pansub-overlay-root";
-async function fixture(t, host = "x.com", pathname = "/i/broadcasts/2YRJmyIAQLqRZa", mockMse = false) {
+async function fixture(t, host = "x.com", pathname = "/i/broadcasts/fixtureLive01", mockMse = false) {
   const browser = await chromium.launch();
   t.after(() => browser.close());
   const page = await browser.newPage({ viewport: { width: 1024, height: 640 } });
@@ -618,7 +618,7 @@ test("rolling native and MSE horizons hold small tails, refill whole batches and
 });
 
 test("YouTube chooses a usable Japanese ASR track when the manual timedtext body is empty", async t=>{
-  const page=await fixture(t,"www.youtube.com","/watch?v=GUqFU5u7rLQ");
+  const page=await fixture(t,"www.youtube.com","/watch?v=demoVid0001");
   let requests=0;
   await page.route("**/api/timedtext*",r=>{
     requests++;
@@ -630,7 +630,7 @@ test("YouTube chooses a usable Japanese ASR track when the manual timedtext body
   const result=await page.evaluate(async()=>{
     player.id="movie_player";
     movie_player.querySelector("video").currentTime=0;
-    const baseUrl=location.origin+"/api/timedtext?v=GUqFU5u7rLQ&lang=ja";
+    const baseUrl=location.origin+"/api/timedtext?v=demoVid0001&lang=ja";
     movie_player.getPlayerResponse=()=>({captions:{playerCaptionsTracklistRenderer:{captionTracks:[
       {languageCode:"ja",vssId:".ja",baseUrl},{languageCode:"ja",vssId:"a.ja",kind:"asr",baseUrl:baseUrl+"&kind=asr"}
     ]}}});
@@ -674,7 +674,7 @@ test("YouTube SPA source reuse retains decoder init but never returns old video 
 });
 
 test("YouTube waits for late MSE init and the first complete playable fragment", async t=>{
-  const page=await fixture(t,"www.youtube.com","/watch?v=GUqFU5u7rLQ",true);
+  const page=await fixture(t,"www.youtube.com","/watch?v=demoVid0001",true);
   const source=await page.evaluate(async()=>{
     player.id="movie_player";
     const v=movie_player.querySelector("video");
@@ -750,7 +750,7 @@ test("two Chromium AudioWorklet pipelines route independent PCM and survive clos
     translationEnabled:false, lookaheadEnabled:false, lookaheadDelaySec:0,
   });
   await worker.evaluate(async store => {
-    await chrome.storage.local.set({configStore:store});
+    await chrome.storage.local.set({configStore:store,backendToken:"test"});
     // Open the actual extension document as a visible page to instrument its inputs.
     chrome.runtime.getContexts = async () => [{}];
   }, cfg);
@@ -773,7 +773,7 @@ test("two Chromium AudioWorklet pipelines route independent PCM and survive clos
       static OPEN = 1;
       readyState = 1;
       frames = 0;
-      constructor(url) { this.url=url; sockets.push(this); }
+      constructor(url, protocols) { this.url=url; this.protocols=protocols; sockets.push(this); }
       send(pcm) {
         if (!(pcm instanceof ArrayBuffer) || pcm.byteLength !== 3200) return;
         if (!new Int16Array(pcm).some(v=>v)) return;
@@ -800,6 +800,8 @@ test("two Chromium AudioWorklet pipelines route independent PCM and survive clos
   }
   await off.waitForFunction(()=>sockets.length===2 && sockets.every(s=>s.frames>0));
   assert.ok(await off.evaluate(()=>sockets.every(s=>s.url.includes("language=ja&translate=false"))));
+  assert.ok(await off.evaluate(()=>sockets.every(s=>!s.url.includes("test") &&
+    s.protocols.join(",")==="precue.audio.v1,precue.auth.74657374")));
   const frames = await off.evaluate(()=>sockets[1].frames);
   await pages[0].close();
   await off.waitForFunction(n => inputs.one.track.readyState==="ended" && sockets[1].frames > n,frames);
@@ -861,9 +863,13 @@ test("installed settings persist defaults and trace viewer handles untrusted tex
   page.on("pageerror",err=>errors.push(err.message));
   await page.goto(new URL("options.html",worker.url()).href);
   await page.locator("#sourceLanguage").selectOption("ja");
+  assert.equal(await page.locator("#traceBodyEnabled").isChecked(),false);
+  assert.equal(await page.locator("#autoStartEnabled").isChecked(),false);
+  await page.locator('label[for="traceBodyEnabled"] .switch-track').click();
   await page.locator("#saveAllBtn").click();
   await page.locator("#globalToast").waitFor();
   assert.match(await page.locator("#globalToast").textContent(),/默认配置/);
+  assert.equal(await worker.evaluate(async()=>(await chrome.storage.local.get("configStore")).configStore.traceBodyEnabled),true);
   assert.equal(await worker.evaluate(async()=>(await chrome.storage.local.get("configStore")).configStore.sourceLanguage),"ja");
   await worker.evaluate(async()=>chrome.storage.local.set({llmTraces:[{
     id:"fixture",kind:"single_translate",status:"ok",ts:Date.now(),durationMs:100,meta:{videoId:"<strong>demo</strong>"},
@@ -873,6 +879,16 @@ test("installed settings persist defaults and trace viewer handles untrusted tex
   await page.locator(".trace-row").waitFor();
   assert.match(await page.locator("#dMetaRow").textContent(),/<strong>demo<\/strong>/);
   assert.equal(await page.locator("#dMetaRow strong").count(),0);
+  assert.match(await page.locator("#bodyMode").textContent(), /已开启/);
+  const settings = await ctx.newPage();
+  await settings.goto(new URL("options.html", worker.url()).href);
+  await settings.waitForFunction(() => document.querySelector("#traceBodyEnabled").checked);
+  await settings.locator('label[for="traceBodyEnabled"] .switch-track').click();
+  await settings.locator("#saveAllBtn").click();
+  await page.waitForFunction(() => document.querySelector("#bodyMode").textContent.includes("正文已关闭"));
+  assert.equal(await worker.evaluate(async () => (await chrome.storage.local.get("llmTraces")).llmTraces[0].input), "");
+  assert.ok(await worker.evaluate(async () => Boolean(await chrome.alarms.get("precue-trace-expiry"))));
+  await settings.close();
   await page.evaluate(()=>{
     const orig=chrome.runtime.sendMessage.bind(chrome.runtime);
     chrome.runtime.sendMessage=m=>m.type==="CLEAR_TRACES"?Promise.resolve({ok:false}):orig(m);

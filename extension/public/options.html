@@ -81,7 +81,7 @@
             <path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3" />
             <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5" />
           </svg>
-          <span>缓存与重置</span>
+          <span>隐私、缓存与重置</span>
         </a>
       </nav>
 
@@ -121,7 +121,7 @@
         <section id="sec-general" class="section-block">
           <div class="section-header">
             <h3>通用与字幕</h3>
-            <p class="section-desc">控制默认翻译引擎、源语言检测以及视频字幕的自动化行为。</p>
+            <p class="section-desc">首次使用前请确认服务商。云端识别会发送音频，翻译会发送字幕、网页段落和上下文，配音会发送文本。即使使用本地 MLX，云端翻译仍可能收费。</p>
           </div>
 
           <div class="panel">
@@ -130,9 +130,9 @@
                 <label for="translationPreset">当前生效的翻译后端</label>
                 <select id="translationPreset">
                   <option value="openai">OpenAI Platform（大模型高质量）</option>
-                  <option value="google">Google 翻译（浏览器内置免费）</option>
-                  <option value="microsoft">微软 Edge 翻译（浏览器内置免费）</option>
-                  <option value="chatecnu">ChatECNU（华东师大）</option>
+                  <option value="google">Google 翻译（联网，免 Key）</option>
+                  <option value="microsoft">微软 Edge 翻译（联网，免 Key）</option>
+                  <optgroup label="其他兼容服务"><option value="chatecnu">ChatECNU（需使用资格）</option></optgroup>
                   <option value="local_kobold">本地 Koboldcpp (HY-MT2-7B)</option>
                   <option value="local_llama">本地 llama.cpp (HY-MT2-7B)</option>
                   <option value="custom">自定义 OpenAI 兼容 API</option>
@@ -187,10 +187,10 @@
               <label class="switch-row" for="autoStartEnabled">
                 <div class="switch-copy">
                   <span class="switch-title">外语视频 / 播客自动开启字幕</span>
-                  <span class="switch-sub">在下方预载站点播放非中文内容时自动挂载双语字幕</span>
+                  <span class="switch-sub">开启后，预载及订阅站点的外语内容可自动发送至所选服务并产生 API 费用。可在「规则与提示词」编辑站点。</span>
                 </div>
                 <span class="switch">
-                  <input id="autoStartEnabled" type="checkbox" checked />
+                  <input id="autoStartEnabled" type="checkbox" />
                   <span class="switch-track"></span>
                 </span>
               </label>
@@ -240,17 +240,17 @@
         <section id="sec-providers" class="section-block">
           <div class="section-header">
             <h3>翻译引擎与密钥</h3>
-            <p class="section-desc">各服务密钥独立存储，切换默认翻译后端互不覆盖。</p>
+            <p class="section-desc">各服务密钥独立存储。保存本地 MLX 配置时，当前翻译密钥也会同步到本机后端。</p>
           </div>
 
           <!-- Free Browser MT Card -->
           <article class="panel provider-card" data-provider-card="google,microsoft">
             <div class="panel-head">
               <div>
-                <h4>浏览器内置免费翻译（Google / 微软 Edge）</h4>
-                <p class="panel-desc">零 API Key、毫秒级响应，适用于网页双语翻译与原生字幕预译；无字幕视频语音转写仍可搭配 OpenAI 或本地 MLX。</p>
+                <h4>联网翻译（Google / 微软 Edge）</h4>
+                <p class="panel-desc">网页段落和字幕会发送至所选服务商。无字幕视频转写可使用 OpenAI 或本地 MLX。</p>
               </div>
-              <span class="pill online">免费免 Key</span>
+              <span class="pill online">免 Key</span>
             </div>
 
             <div class="mt-grid">
@@ -321,7 +321,7 @@
                   <option value="gpt-realtime-translate">gpt-realtime-translate（单阶段实时同传）</option>
                   <option value="gpt-live-transcribe">gpt-live-transcribe（实时直出）</option>
                   <option value="gpt-4o-transcribe-diarize">gpt-4o-transcribe-diarize（辩论分人）</option>
-                  <option value="gpt-transcribe">gpt-transcribe（省钱高并发）</option>
+                  <option value="gpt-transcribe">gpt-transcribe</option>
                 </select>
               </div>
             </div>
@@ -354,8 +354,8 @@
           <article class="panel provider-card" data-provider-card="chatecnu">
             <div class="panel-head">
               <div>
-                <h4>ChatECNU（华东师范大学）</h4>
-                <p class="panel-desc">兼容 OpenAI 接口，可搭配 OpenAI ASR 或本地 MLX Whisper 做低成本中文翻译。</p>
+                <h4>其他兼容服务 · ChatECNU</h4>
+                <p class="panel-desc">仅限具有华东师范大学 ChatECNU 接口使用资格的用户。请使用该服务单独签发的密钥。</p>
               </div>
               <span id="ecnuBadge" class="pill">未配置</span>
             </div>
@@ -378,8 +378,8 @@
               <div class="field">
                 <label for="ecnuModel">默认模型</label>
                 <select id="ecnuModel">
-                  <option value="ecnu-plus">ecnu-plus（推荐：快、并发 5）</option>
-                  <option value="ecnu-max">ecnu-max（旗舰：高质量、并发 3）</option>
+                  <option value="ecnu-plus">ecnu-plus</option>
+                  <option value="ecnu-max">ecnu-max</option>
                 </select>
               </div>
               <div class="field">
@@ -659,8 +659,20 @@
         <!-- SECTION 6: Storage, Cache & Danger Zone -->
         <section id="sec-data" class="section-block">
           <div class="section-header">
-            <h3>缓存与重置</h3>
-            <p class="section-desc">管理本地翻译缓存，或将全部配置恢复为出厂默认值。</p>
+            <h3>隐私、缓存与重置</h3>
+            <p class="section-desc">调用追踪与字幕缓存独立保存。导出文件需自行保管。</p>
+          </div>
+          <div class="panel">
+            <label class="switch-row" for="traceBodyEnabled">
+              <div class="switch-copy">
+                <span class="switch-title">保存调用追踪正文（Trace）</span>
+                <span class="switch-sub">默认仅记录模型、耗时及用量等统计。开启后还会在本机保存提示词、上下文和输入输出。关闭并保存会清除已有正文。追踪保留 7 天，最多 120 条。</span>
+              </div>
+              <span class="switch">
+                <input id="traceBodyEnabled" type="checkbox" />
+                <span class="switch-track"></span>
+              </span>
+            </label>
           </div>
 
           <div class="panel">

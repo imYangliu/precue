@@ -1,3 +1,4 @@
+import { cachePageUrl, normalizeCacheVideoId } from "../../adapters/dom.ts";
 import { loadConfigStore, MODEL_DEFAULTS, MODEL_PRESETS, patchConfigStore, toRuntimeCloudConfig } from "../../shared/config-store.ts";
 import { appendTermToGlossary } from "../../shared/learning-core.ts";
 import { broadcastRuntime } from "../../shared/protocol.ts";
@@ -13,12 +14,21 @@ export interface LearningVocabState {
   aiHotspotNotes: Record<string, string>;
 }
 
+function cleanEventLinks(events: unknown) {
+  if (!Array.isArray(events)) return [];
+  return events.filter(e => e && typeof e === "object").map(e => ({
+    ...e,
+    url: cachePageUrl(String(e.url || "")),
+    videoId: normalizeCacheVideoId(String(e.videoId || "")),
+  }));
+}
+
 function sanitizeLearningEvent(raw: unknown) {
   if (!raw || typeof raw !== "object") return null;
   const r = raw as Record<string, unknown>;
   const type = String(r.type || "");
   if (!["pause", "rewind", "star", "copy"].includes(type)) return null;
-  const videoId = String(r.videoId || "").slice(0, 500);
+  const videoId = normalizeCacheVideoId(String(r.videoId || "")).slice(0, 500);
   if (!videoId) return null;
   const videoSec = Math.max(0, Number(r.videoSec) || 0);
   const excerpt = Array.isArray(r.excerpt)
@@ -38,7 +48,7 @@ function sanitizeLearningEvent(raw: unknown) {
     type,
     videoId,
     title: String(r.title || "").slice(0, 240),
-    url: String(r.url || "").slice(0, 600),
+    url: cachePageUrl(String(r.url || "")).slice(0, 600),
     videoSec: Number(videoSec.toFixed(2)),
     durationSec: Number.isFinite(r.durationSec as number) ? Number(Number(r.durationSec).toFixed(1)) : undefined,
     deltaSec: Number.isFinite(r.deltaSec as number) ? Number(Number(r.deltaSec).toFixed(1)) : undefined,
@@ -77,7 +87,7 @@ export class LearningService {
     if (!ev) return Promise.resolve({ ok: false });
     return this.serialize(async () => {
       const saved = await chrome.storage.local.get(LEARNING_EVENTS_KEY);
-      const list = Array.isArray(saved?.[LEARNING_EVENTS_KEY]) ? saved[LEARNING_EVENTS_KEY] : [];
+      const list = cleanEventLinks(saved?.[LEARNING_EVENTS_KEY]);
       list.push(ev);
       const trimmed = list.slice(-MAX_LEARNING_EVENTS);
       await chrome.storage.local.set({ [LEARNING_EVENTS_KEY]: trimmed });
@@ -105,7 +115,7 @@ export class LearningService {
           cues: Array.isArray(entry.polished) ? entry.polished : [],
         }))
         .sort((a, b) => b.updatedAt - a.updatedAt);
-      const events = Array.isArray(eventsSaved?.[LEARNING_EVENTS_KEY]) ? eventsSaved[LEARNING_EVENTS_KEY] : [];
+      const events = cleanEventLinks(eventsSaved?.[LEARNING_EVENTS_KEY]);
       return {
         ok: true,
         videos,

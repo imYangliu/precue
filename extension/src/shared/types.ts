@@ -81,6 +81,7 @@ export interface ConfigStore extends PlaybackSettings, VideoDubbingSettings {
   translationEnabled: boolean;
   aiSegmentationEnabled: boolean;
   speakerDiarization: boolean;
+  traceBodyEnabled: boolean;
   autoStartEnabled: boolean;
   autoStartSites: string[];
   ruleSubscriptionUrl: string;

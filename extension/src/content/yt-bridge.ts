@@ -700,7 +700,7 @@ interface BufferState {
   function warn(reason: string) {
     if (performance.now() - lastWarning < 3000) return;
     lastWarning = performance.now();
-    console.warn("[PanSub MSE]", reason);
+    console.warn("[PreCue MSE]", reason);
   }
   const activePairs = new Set<WeakRef<MediaPair>>();
 

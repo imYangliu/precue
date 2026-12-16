@@ -11,7 +11,7 @@
       <span class="logo">🔭</span>
       <div>
         <h1>PreCue 可观测性台</h1>
-        <p class="sub">实时追踪每次 LLM / ASR 调用的 System Prompt、多轮 Context、原始输入输出、Token 与缓存命中</p>
+        <p class="sub"><span id="bodyMode">正在读取记录设置</span> · 保留 7 天，最多 120 条 · <a href="options.html#sec-data">隐私设置</a></p>
       </div>
     </div>
     <div class="kpis" id="kpiBar">
@@ -45,7 +45,7 @@
     <section class="inspector" id="inspector">
       <div id="emptyState" class="empty-state">
         <div class="empty-icon">🔭</div>
-        <p>在左侧选择一条 Trace 查看完整的 <strong>System Prompt</strong>、<strong>多轮 Context</strong>、<strong>原始输入/输出</strong> 与 <strong>Token 缓存详情</strong>。</p>
+        <p>选择一条记录查看统计。只有开启正文记录后产生的调用才包含输入、输出与上下文。</p>
         <p class="muted">本页面会实时接收正在播放的 YouTube 视频产生的调用记录，无需手动刷新。</p>
       </div>
 
@@ -118,7 +118,7 @@
 
           <div id="pane-json" class="pane hidden">
             <div class="section-head">
-              <h3>完整 Trace Payload（含完整 messages[]，不含 API Key）</h3>
+              <h3>已保存的追踪数据（导出前请检查敏感内容）</h3>
               <button class="mini-btn" data-copy="json" type="button">复制 JSON</button>
             </div>
             <pre id="dRawJson" class="code-box tall"></pre>

@@ -233,13 +233,13 @@ test("HLS parser picks dedicated audio or lowest bitrate variant, detects AES-12
     "#EXTM3U",
     '#EXT-X-MEDIA:TYPE=VIDEO,GROUP-ID="audio_only",NAME="audio_only",AUTOSELECT=NO,DEFAULT=NO',
     '#EXT-X-STREAM-INF:BANDWIDTH=162000,CODECS="mp4a.40.2",VIDEO="audio_only"',
-    "https://d2vjef5jvl6bfs.cloudfront.net/abc/audio_only/index-dvr.m3u8",
+    "https://media.example.test/abc/audio_only/index-dvr.m3u8",
     '#EXT-X-STREAM-INF:BANDWIDTH=400000,CODECS="avc1.4D401F,mp4a.40.2",RESOLUTION=480x270',
-    "https://d2vjef5jvl6bfs.cloudfront.net/abc/270p/index-dvr.m3u8",
+    "https://media.example.test/abc/270p/index-dvr.m3u8",
   ].join("\n");
   assert.equal(
-    selectHlsAudioPlaylistUrl(twitchMaster, "https://usher.ttvnw.net/vod/2958965011.m3u8"),
-    "https://d2vjef5jvl6bfs.cloudfront.net/abc/audio_only/index-dvr.m3u8"
+    selectHlsAudioPlaylistUrl(twitchMaster, "https://usher.ttvnw.net/vod/1000000001.m3u8"),
+    "https://media.example.test/abc/audio_only/index-dvr.m3u8"
   );
 
   // Live HLS and BYTERANGE playlists are explicitly flagged
@@ -292,9 +292,9 @@ test("DirectMediaService validates URLs and serves both Range MP4 and HLS MPEG-T
   // MediaObserver prioritizes Twitch VOD master playlist over sub-playlists and clears on navigation
   const observer = new MediaObserver();
   observer.observe(7, "https://cdn.example.test/sub/seg.m3u8");
-  observer.observe(7, "https://usher.ttvnw.net/vod/2958965011.m3u8?sig=abc");
+  observer.observe(7, "https://usher.ttvnw.net/vod/1000000001.m3u8?sig=abc");
   observer.observe(7, "https://cdn.example.test/other/low.m3u8");
-  assert.equal(observer.getCandidate(7)?.hlsUrl, "https://usher.ttvnw.net/vod/2958965011.m3u8?sig=abc");
+  assert.equal(observer.getCandidate(7)?.hlsUrl, "https://usher.ttvnw.net/vod/1000000001.m3u8?sig=abc");
   observer.clearTab(7);
   assert.equal(observer.getCandidate(7), null);
 
@@ -519,11 +519,11 @@ test("podcast MP3 indexer skips large ID3v2 art, follows multi-hop redirects, an
     { name: "Content-Length", value: "12000" },
   ]);
   assert.equal(observer.getCandidate(9), null);
-  observer.observe(9, "https://npr.simplecastaudio.com/ep/stream?id=903", [
+  observer.observe(9, "https://audio.example.test/ep/stream?id=1", [
     { name: "Content-Type", value: "audio/mpeg; charset=binary" },
     { name: "Content-Range", value: "bytes 0-65535/55657001" },
   ]);
-  assert.equal(observer.getCandidate(9)?.mediaUrl, "https://npr.simplecastaudio.com/ep/stream?id=903");
+  assert.equal(observer.getCandidate(9)?.mediaUrl, "https://audio.example.test/ep/stream?id=1");
 
   // 3. DirectMediaService follows a 5-hop podcast tracking redirect chain and skips >64KB ID3v2 cover art
   const bigArt = buildSyntheticMp3({ id3BodyBytes: 72 * 1024, frameCount: 400 });

@@ -100,15 +100,20 @@ export async function listProviderModels(
   return { ok: true, models, preset };
 }
 
+export async function pairedBackendToken(base: string): Promise<string> {
+  const url = new URL(base);
+  if (!["localhost", "127.0.0.1", "[::1]"].includes(url.hostname) ||
+      !["https:", "http:"].includes(url.protocol) || url.username || url.password || url.search || url.hash) {
+    throw new Error("本地配置同步仅支持本机地址");
+  }
+  const token = await getBackendToken();
+  if (!token) throw new Error("请先在设置页填写本地配对令牌");
+  return token;
+}
+
 export async function syncLocalBackend(runtime: RuntimeCloudConfig): Promise<{ ok: true }> {
   if (runtime.runMode === "local") {
-    const url = new URL(runtime.backendUrl);
-    if (!["localhost", "127.0.0.1", "[::1]"].includes(url.hostname) ||
-        !["https:", "http:"].includes(url.protocol) || url.username || url.password || url.search || url.hash) {
-      throw new Error("本地配置同步仅支持本机地址");
-    }
-    const backendToken = await getBackendToken();
-    if (!backendToken) throw new Error("请先在设置页填写本地配对令牌");
+    const backendToken = await pairedBackendToken(runtime.backendUrl);
     const resp = await fetch(`${runtime.backendUrl}/config`, {
       method: "POST",
       headers: { "Content-Type": "application/json", Authorization: "Bearer " + backendToken },

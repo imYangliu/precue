@@ -184,7 +184,7 @@ test("worker shares cloud and MLX ASR, accepts 28+8 with history and rejects sta
     const pages=[],requests=[],texts=[];
     let handler;
     const configStore={configVersion:2,...long,runMode,openaiAsrApiKey:"fixture-key",speakerDiarization:false};
-    const backing={configStore};
+    const backing={configStore,backendToken:"test"};
     const store={get:async()=>({...backing}),set:async obj=>Object.assign(backing,obj),
       remove:async key=>{delete backing[key];},setAccessLevel(){}};
     const chrome={

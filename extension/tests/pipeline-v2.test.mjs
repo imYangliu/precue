@@ -315,7 +315,7 @@ test("parseVttOrSrt handles WebVTT headers, cue settings, tags, speakers, and SR
 
 test("worker supports non-YouTube video sites and embedded iframe players", async () => {
   const sent = [];
-  const lessonUrl = "https://learn.deeplearning.ai/courses/building-toward-computer-use-with-anthropic/lesson/a6k0z/introduction";
+  const lessonUrl = "https://learn.example.test/courses/demo/lesson/intro/introduction";
   const iframeSender = { tab: { id: 12 }, frameId: 5, documentId: "iframe-doc", url: "https://player.example.com/embed/1" };
   let handler;
   const dispatch = (msg, sender = iframeSender) => new Promise(resolve => handler(msg, sender, resolve));
@@ -349,32 +349,32 @@ test("worker supports non-YouTube video sites and embedded iframe players", asyn
 });
 
 test("HLS subtitle playlist parsing and thumbnail/chapter VTT filtering", () => {
-  const base = "https://video.deeplearning.ai/upv2/course/sc-Anthropic-C1-L0/1784080801-master.m3u8";
+  const base = "https://video.example.test/upv2/course/sample-course/0000000001-master.m3u8";
   const master = [
     "#EXTM3U",
-    '#EXT-X-MEDIA:TYPE=SUBTITLES,GROUP-ID="subs",NAME="English",DEFAULT=YES,LANGUAGE="en-Us",URI="subtitle/eng/1784080801-eng.m3u8"',
+    '#EXT-X-MEDIA:TYPE=SUBTITLES,GROUP-ID="subs",NAME="English",DEFAULT=YES,LANGUAGE="en-Us",URI="subtitle/eng/0000000001-eng.m3u8"',
   ].join("\n");
   const subs = P.parseHlsMasterSubtitles(master, base);
   assert.equal(subs.length, 1);
   assert.equal(subs[0].languageCode, "en-us");
   assert.equal(subs[0].isDefault, true);
-  assert.equal(subs[0].uri, "https://video.deeplearning.ai/upv2/course/sc-Anthropic-C1-L0/subtitle/eng/1784080801-eng.m3u8");
+  assert.equal(subs[0].uri, "https://video.example.test/upv2/course/sample-course/subtitle/eng/0000000001-eng.m3u8");
 
-  const subM3u8 = "#EXTM3U\n#EXT-X-TARGETDURATION:190\n#EXTINF:189.0,\n1784080801-eng.vtt\n#EXT-X-ENDLIST\n";
+  const subM3u8 = "#EXTM3U\n#EXT-X-TARGETDURATION:190\n#EXTINF:189.0,\n0000000001-eng.vtt\n#EXT-X-ENDLIST\n";
   assert.deepEqual(P.parseHlsSubtitlePlaylist(subM3u8, subs[0].uri), [
-    "https://video.deeplearning.ai/upv2/course/sc-Anthropic-C1-L0/subtitle/eng/1784080801-eng.vtt",
+    "https://video.example.test/upv2/course/sample-course/subtitle/eng/0000000001-eng.vtt",
   ]);
 
   assert.equal(P.isNonSubtitleUrl("/upv2/course/thumbnails/thumbnail-123.vtt"), true);
   assert.equal(P.isNonSubtitleUrl("/upv2/course/chapters/chapter-123.vtt"), true);
-  assert.equal(P.isNonSubtitleUrl("/upv2/course/subtitle/eng/1784080801-eng.vtt"), false);
+  assert.equal(P.isNonSubtitleUrl("/upv2/course/subtitle/eng/0000000001-eng.vtt"), false);
 
   const spriteVtt = "WEBVTT\n\n00:00:00.000 --> 00:00:05.000\nthumbnail.jpg#xywh=0,0,160,90\n";
   assert.deepEqual(P.parseVttOrSrt(spriteVtt), []);
 });
 
 test("persistent translation cache saves, reloads across refreshes, and clears cleanly", async () => {
-  const lessonUrl = "https://learn.deeplearning.ai/courses/building-toward-computer-use-with-anthropic/lesson/a6k0z/introduction";
+  const lessonUrl = "https://learn.example.test/courses/demo/lesson/intro/introduction";
   const sender = { tab: { id: 21 }, frameId: 0, documentId: "doc-1", url: lessonUrl };
   const internalSender = { url: "chrome-extension://test/options.html" };
   let handler;

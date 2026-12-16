@@ -274,7 +274,7 @@ export interface SwRequestMap {
   };
   GET_TRACES: {
     req: { type: "GET_TRACES" };
-    res: { ok: boolean; traces: TraceRecord[]; prompts: Record<string, string> };
+    res: { ok: boolean; bodyEnabled: boolean; traces: TraceRecord[]; prompts: Record<string, string> };
   };
   CLEAR_TRACES: {
     req: { type: "CLEAR_TRACES" };
@@ -400,6 +400,7 @@ type OffscreenCommand =
       tabId: number;
       runMode: RunMode;
       backendUrl: string;
+      backendToken?: string;
       cloudConfig: RuntimeCloudConfig;
     }
   | { target: "offscreen"; type: "OFFSCREEN_STOP"; tabId: number }

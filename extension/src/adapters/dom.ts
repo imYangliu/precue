@@ -120,18 +120,22 @@ export function findAllVideos(root: Document | ShadowRoot = document): HTMLVideo
   return findAllMedia(root).filter((m): m is HTMLVideoElement => m instanceof HTMLVideoElement);
 }
 
-export function normalizeCacheVideoId(id: string): string {
-  if (!id || !/^https?:\/\//.test(id)) return id;
+/** Only stable public video selectors belong in persisted URLs. */
+export function cachePageUrl(raw: string): string {
   try {
-    const u = new URL(id);
-    for (const k of [...u.searchParams.keys()]) {
-      if (/^(?:t|time|start|si|pp|ref|feature|fbclid|gclid|utm_.*)$/i.test(k)) u.searchParams.delete(k);
-    }
-    const q = u.searchParams.toString();
-    return u.origin + u.pathname + (q ? "?" + q : "");
+    const u = new URL(raw);
+    if (!["https:", "http:"].includes(u.protocol)) return "";
+    const v = u.searchParams.get("v");
+    const youtube = /(^|\.)youtube\.com$/.test(u.hostname) && u.pathname === "/watch";
+    const selector = youtube && v && /^[\w-]{1,64}$/.test(v) ? "?v=" + v : "";
+    return u.origin + u.pathname + selector;
   } catch {
-    return id;
+    return "";
   }
+}
+
+export function normalizeCacheVideoId(id: string): string {
+  return /^[a-z][\w+.-]*:/i.test(id.trim()) ? cachePageUrl(id) : id.split(/[?#]/, 1)[0];
 }
 
 export function timelineCacheKey(videoId: string, source: string, config: {

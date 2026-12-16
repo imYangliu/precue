@@ -580,9 +580,7 @@ els.toggleSiteBtn.addEventListener("click", async () => {
     ? store.autoStartSites.filter((s) => !matchesAutoStartSite(host, [s]))
     : [...store.autoStartSites, host];
 
-  if (!matched && !els.autoStartEnabled.checked) {
-    els.autoStartEnabled.checked = true;
-  }
+  // Adding a site must not opt the user into processing the entire list.
   renderSiteChip();
   try {
     await persistConfig(nextSites);

@@ -236,7 +236,7 @@ export async function exportLatency(): Promise<void> {
   const json = JSON.stringify({ exportedAt: d, summary: log.summary(), records: log.records }, null, 2);
   const a = document.createElement("a");
   a.href = URL.createObjectURL(new Blob([json], { type: "application/json" }));
-  a.download = "pansub-latency-" + slug + ".json";
+  a.download = "precue-latency-" + slug + ".json";
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 10000);
 }

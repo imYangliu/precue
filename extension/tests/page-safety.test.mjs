@@ -38,7 +38,7 @@ for (const [label, signals, language] of [
   ["minimal", { blocks: ["OK", "404!"] }, "unknown"],
 ]) test("webpage language: " + label, () => assert.equal(detectWebpageLanguage(signals), language));
 
-async function pageFixture(t, body, url = "https://linux.do/t/example/1") {
+async function pageFixture(t, body, url = "https://forum.example.test/t/example/1") {
   const browser = await chromium.launch();
   t.after(() => browser.close());
   const page = await browser.newPage();
@@ -300,16 +300,16 @@ test("installed MV3 popup reports Chinese, sends force only on the secondary act
   }, {...buildDefaultStore(), translationPreset:"microsoft"});
   await ctx.route("https://**/*", route => route.fulfill({
     contentType: "text/html; charset=utf-8",
-    body: route.request().url().includes("linux.do/t/")
+    body: route.request().url().includes("forum.example.test/t/")
       ? `<!doctype html><html lang="en"><main><p>${zh}</p><blockquote>${quote}</blockquote></main>
           <iframe src="https://challenges.cloudflare.com/turnstile/test"></iframe>
-          <iframe src="https://linux.do/cdn-cgi/challenge-platform/test"></iframe>
+          <iframe src="https://forum.example.test/cdn-cgi/challenge-platform/test"></iframe>
           <iframe width="120" height="60" src="https://embed.example.org/small"></iframe>`
       : '<!doctype html><div style="position:relative"><video controls width="640" height="360"></video></div>',
   }));
   const panel = await ctx.newPage();
   const page = await ctx.newPage();
-  await page.goto("https://linux.do/t/topic/42");
+  await page.goto("https://forum.example.test/t/topic/42");
   await page.bringToFront();
   for (const frame of page.frames().slice(1)) {
     if (frame.url().includes("embed.example.org")) {

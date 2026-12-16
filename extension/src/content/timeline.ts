@@ -2,7 +2,7 @@
  * Isolated-world timeline controller (Native subtitles + MSE future audio lookahead).
  * Uses SiteAdapter instead of scattered site-specific branches.
  */
-import { timelineCacheKey } from "../adapters/dom.ts";
+import { cachePageUrl, timelineCacheKey } from "../adapters/dom.ts";
 import { findAllVideos, normalizeCacheVideoId, type SiteAdapter } from "../adapters/index.ts";
 import type { BridgeFromMainMessage, BridgeMediaSegmentPayload } from "../shared/protocol.ts";
 import * as P from "../shared/subtitle-pipeline.ts";
@@ -751,7 +751,7 @@ export class Timeline {
         type,
         videoId: vid,
         title: this.getDocumentTitleFn() || vid,
-        url: this.getLocationHrefFn(),
+        url: cachePageUrl(this.getLocationHrefFn()),
         videoSec,
         excerpt: this.excerptAround(videoSec),
         ...extra,
@@ -981,8 +981,8 @@ export class Timeline {
     this.persistTimer = null;
     const entry = {
       videoId: normalizeCacheVideoId(this.videoId),
-      title: this.getDocumentTitleFn() || this.videoId,
-      url: this.getLocationHrefFn(),
+      title: this.getDocumentTitleFn() || normalizeCacheVideoId(this.videoId),
+      url: cachePageUrl(this.getLocationHrefFn()),
       source: this.source,
       polished: this.cache.polished.map(({ startSec, endSec, text, translation, speaker }) => ({
         startSec,

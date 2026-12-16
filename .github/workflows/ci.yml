@@ -5,52 +5,42 @@ on:
     branches: [main]
   pull_request:
 
+permissions:
+  contents: read
+
 jobs:
   verify:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
         with:
-          node-version: "22"
-          cache: "npm"
-          cache-dependency-path: extension/package-lock.json
+          persist-credentials: false
 
-      - name: Setup Python
-        uses: actions/setup-python@v5
+      - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
 
-      - name: Install extension dependencies
-        run: npm --prefix extension ci
+      - name: Scan tracked files for secrets
+        run: python scripts/scan-secrets.py
 
-      - name: Install backend test dependencies
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: extension/package-lock.json
+
+      - name: Install extension and locked Playwright Chromium
         run: |
-          python3 -m pip install --upgrade pip
-          python3 -m pip install fastapi "uvicorn[standard]" websockets numpy openai httpx pydantic python-dotenv pytest pytest-asyncio
+          npm --prefix extension ci
+          extension/node_modules/.bin/playwright-core install chromium --with-deps
 
-      - name: Build, typecheck, and verify shared specs
-        env:
-          PANSUB_PYTHON: python3
+      - name: Install locked test dependencies without Apple Silicon MLX
+        working-directory: backend
+        shell: bash
         run: |
-          npm run build
-          npm run typecheck
-          npm run verify:shared
+          python -m pip install uv==0.13.7
+          uv venv --python 3.12
+          uv export --locked --extra dev --no-emit-project --prune mlx-whisper | uv pip install --require-hashes -r -
 
-      - name: Run backend tests
-        env:
-          PYTHONPATH: ${{ github.workspace }}/backend/src
-        run: pytest backend/tests
-
-      - name: Setup Playwright Chromium for extension tests
-        run: |
-          mkdir -p /tmp/pw
-          npm install --prefix /tmp/pw playwright-core
-          /tmp/pw/node_modules/.bin/playwright-core install chromium --with-deps
-
-      - name: Run extension test suite
-        env:
-          NODE_PATH: /tmp/pw/node_modules
-        run: npm run test:ext
+      - name: Build, typecheck, verify shared resources and run both test suites
+        run: npm test

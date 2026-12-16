@@ -1,3 +1,4 @@
+import { pairedBackendToken } from "./services/backend-client.ts";
 import type { ChunkInfo, AsrOutcome } from "../shared/protocol.ts";
 import { normalizeCacheVideoId, timelineCacheKey } from "../adapters/dom.ts";
 import {
@@ -440,6 +441,7 @@ export class TabSession {
       const result = await sendOffscreen({
         target: "offscreen", sessionId: this.captureId, type: "OFFSCREEN_START", streamId: params.streamId,
         tabId, runMode, backendUrl: params.backendUrl, cloudConfig: params.cloudConfig,
+        backendToken: runMode === "local" ? await pairedBackendToken(params.backendUrl) : undefined,
       });
       if (!result?.ok) throw new Error("启动捕获失败");
     } catch (err) {
@@ -871,12 +873,15 @@ export class TabSession {
       if (cfg.runMode === "local") {
         // Python /transcribe-pcm caps each request at 10s (160,000 samples / 320,000 bytes).
         // Automatically split longer timeline chunks (e.g. 20s) into sequential <=10s slices.
+        const token = await pairedBackendToken(cfg.backendUrl);
         const MAX_MLX_SAMPLES = 160000;
         for (let offset = 0; offset < pcm.length; offset += MAX_MLX_SAMPLES) {
           const slice = pcm.subarray(offset, Math.min(pcm.length, offset + MAX_MLX_SAMPLES));
           if (slice.length < 1600) break;
           const res = await fetch(cfg.backendUrl + "/transcribe-pcm?language=" + cfg.sourceLanguage, {
             method: "POST",
+            headers: { Authorization: "Bearer " + token },
+            redirect: "error",
             body: slice,
             signal,
           });

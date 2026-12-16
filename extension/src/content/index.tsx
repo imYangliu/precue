@@ -639,7 +639,7 @@ declare global {
             renderUI();
             return;
           }
-          downloadFile(buildSRT(vm.segments), `pansub-${timestampSlug()}.srt`, "text/plain;charset=utf-8");
+          downloadFile(buildSRT(vm.segments), `precue-${timestampSlug()}.srt`, "text/plain;charset=utf-8");
         }}
         onOpenTraces={() => chrome.runtime.sendMessage({ type: "OPEN_TRACES_PAGE" }).catch(() => {})}
         onOpenLearning={() => chrome.runtime.sendMessage({ type: "OPEN_LEARNING_PAGE" }).catch(() => {})}

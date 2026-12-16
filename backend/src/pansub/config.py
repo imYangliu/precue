@@ -1,4 +1,4 @@
-"""Configuration management for PanSub backend."""
+"""Configuration management for PreCue backend."""
 
 from __future__ import annotations
 

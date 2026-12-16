@@ -917,6 +917,7 @@ test("security & resilience fixes: URL-key binding, MLX >10s auto-split, cache c
     storage: {
       local: {
         get: async () => ({
+          backendToken: "test",
           configStore: {
             configVersion: 2,
             providers: { openai: { baseUrl: "https://api.openai.com/v1", model: "gpt-6.1-terra", apiKey: "sk-original-secret" } },
@@ -938,6 +939,8 @@ test("security & resilience fixes: URL-key binding, MLX >10s auto-split, cache c
     }
     if (u.includes("/transcribe-pcm")) {
       const byteLen = init?.body?.byteLength ?? 0;
+      assert.equal(init.headers.Authorization, "Bearer test");
+      assert.equal(init.redirect, "error");
       mlxChunkBytes.push(byteLen);
       if (byteLen > 320000) return new Response("too large", { status: 413 });
       return new Response(JSON.stringify({ text: "mlx ok", language: "en" }), {

@@ -44,6 +44,7 @@ test('cache measures UTF-8 bytes and rejects a single oversized record without e
 });
 test('trace redaction covers nested context, metadata, prompts and output',async t=>{
   const data=fixture(t);
+  data.configStore={traceBodyEnabled:true};
   const secret='Bearer sensitive-example';
   await new TraceService().record({rawOutput:secret,meta:{apiKey:'sensitive-example'},systemPrompt:secret,parsedOutput:[secret],contextHistory:[{content:secret}]});
   assert.equal(JSON.stringify(data).includes('sensitive-example'),false);
@@ -106,4 +107,64 @@ test("MLX sync authenticates to loopback only and reports failures without a fal
   assert.equal(request.init.redirect,"error");
   assert.equal(JSON.parse(request.init.body).source_language,"ja");
   assert.equal(safeError(new Error("HTTP 401 sensitive error body"),"请求失败"),"请求失败 (HTTP 401)");
+});
+
+import { cachePageUrl, normalizeCacheVideoId, timelineCacheKey } from "../src/adapters/dom.ts";
+import { LearningService } from "../src/background/services/learning-service.ts";
+import { localAudioProtocols } from "../src/offscreen/index.ts";
+import { normalizeStore } from "../src/shared/config-store.ts";
+
+test("page URLs, cache keys and legacy entries keep only stable video selectors", async t => {
+  const data = fixture(t);
+  const raw = "https://user:pass@www.youtube.com/watch?v=demoVid0001&token=private#fragment";
+  const safe = "https://www.youtube.com/watch?v=demoVid0001";
+  assert.equal(cachePageUrl(raw), safe);
+  assert.equal(normalizeCacheVideoId(raw), safe);
+  assert.equal(cachePageUrl("https://notyoutube.com/watch?v=private&session=abc"), "https://notyoutube.com/watch");
+  assert.equal(cachePageUrl("data:text/plain,private"), "");
+  assert.equal(cachePageUrl("https://youtube.com/watch?v=abc%26token%3Dprivate"), "https://youtube.com/watch");
+  const cfg = toRuntimeCloudConfig({});
+  const key = timelineCacheKey(raw, "native", cfg);
+  assert.equal(key, timelineCacheKey(safe, "native", cfg));
+  const row = {videoId:raw,url:raw,polished:[{startSec:0,endSec:1,text:"sample"}]};
+  data.translationCacheV1 = {[raw + "/native/auto/model"]:row};
+  const cache = new CacheService();
+  assert.equal((await cache.get(safe + "/native/auto/model")).entry.url, safe);
+  assert.equal((await cache.save(key, row)).saved, true);
+  data.learningEventsV1 = [{type:"star",videoId:raw,url:raw}];
+  const learning = new LearningService(cache, () => {});
+  await learning.recordEvent({type:"pause", videoId:raw,url:raw,videoSec:3});
+  assert.deepEqual(data.learningEventsV1.map(e => e.url), [safe,safe]);
+  assert.doesNotMatch(JSON.stringify(data), /private|fragment|user:pass/);
+});
+
+test("trace bodies opt in, expire after seven days and are removed on opt out", async t => {
+  const data = fixture(t);
+  const svc = new TraceService();
+  assert.equal(normalizeStore({}).autoStartEnabled, false);
+  assert.equal(normalizeStore({autoStartEnabled:true}).autoStartEnabled, true);
+  const row = {input:"private", systemPrompt:"private", contextHistory:[{content:"private"}],
+    meta:{videoId:"private",audioSec:5},parsedOutput:["private"],rawOutput:"private",
+    error:"private",usage:{promptTokens:42},promptCacheKey:"private"};
+  const entry = await svc.record(row);
+  assert.equal(entry.meta.audioSec,5);
+  assert.doesNotMatch(JSON.stringify([entry,data]),/private/);
+  data.configStore = normalizeStore({traceBodyEnabled:true});
+  const full = await svc.record(row);
+  assert.equal(full.input,"private");
+  data.llmTraces.at(-1).ts -= 7 * 86400000;
+  assert.equal((await new TraceService().getAll()).traces.length,1);
+  assert.deepEqual(data.llmPrompts,{});
+  await svc.record(row);
+  data.configStore.traceBodyEnabled = false;
+  assert.equal((await svc.getAll()).bodyEnabled,false);
+  assert.doesNotMatch(JSON.stringify(data),/private/);
+  assert.deepEqual(data.llmPrompts,{});
+});
+
+test("local audio offers paired browser protocols exclusively on loopback", () => {
+  assert.deepEqual(localAudioProtocols("ws://127.0.0.1:8765/ws/audio","test"),
+    ["precue.audio.v1","precue.auth.74657374"]);
+  assert.throws(()=>localAudioProtocols("ws://localhost/ws/audio",""));
+  assert.throws(()=>localAudioProtocols("wss://example.test/ws/audio","test"));
 });

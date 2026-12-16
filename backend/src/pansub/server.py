@@ -99,6 +99,9 @@ def create_app(initial_config: AppConfig | None = None, *, auto_warmup: bool = T
         allow_headers=["Authorization", "Content-Type"],
     )
 
+    def paired(auth: str) -> bool:
+        return bool(config_token) and secrets.compare_digest(auth.encode(), f"Bearer {config_token}".encode())
+
     @app.middleware("http")
     async def check_access(request: Request, call_next):
         from fastapi.responses import JSONResponse
@@ -106,30 +109,15 @@ def create_app(initial_config: AppConfig | None = None, *, auto_warmup: bool = T
         origin = request.headers.get("origin")
         if origin is not None and not re.fullmatch(EXTENSION_ORIGIN, origin):
             return JSONResponse({"detail": "Untrusted origin"}, status_code=403)
-        if request.method == "POST" and request.url.path.rstrip("/") == "/config":
-            auth = request.headers.get("authorization", "").encode()
-            if not config_token or not secrets.compare_digest(auth, f"Bearer {config_token}".encode()):
-                return JSONResponse({"detail": "Pair PanSub in settings"}, status_code=401)
+        # CORS handles preflights. All routes except minimal health require pairing.
+        if request.method != "OPTIONS" and request.url.path != "/health":
+            if not paired(request.headers.get("authorization", "")):
+                return JSONResponse({"detail": "Pair PreCue in settings"}, status_code=401)
         return await call_next(request)
 
     @app.get("/health")
     async def health() -> dict[str, Any]:
-        engine = state.asr_manager.get_engine(state.config)
-        return {
-            "ok": True,
-            "asr_provider": state.config.asr_provider,
-            "asr_model": (
-                state.config.mlx_model
-                if state.config.asr_provider == "mlx"
-                else state.config.openai_asr_model
-            ),
-            "asr_status": engine.status,
-            "asr_error": state.asr_manager.last_error,
-            "translation_enabled": state.config.translation_enabled,
-            "translation_preset": state.config.translation_preset,
-            "translation_model": state.config.translation_model,
-            "active_sessions": len(state.sessions),
-        }
+        return {"ok": True, "asr_status": state.asr_manager.status}
 
     @app.get("/config")
     async def get_config() -> dict[str, Any]:
@@ -192,7 +180,18 @@ def create_app(initial_config: AppConfig | None = None, *, auto_warmup: bool = T
         if origin is not None and not re.fullmatch(EXTENSION_ORIGIN, origin):
             await websocket.close(code=1008)
             return
-        await websocket.accept()
+        # Browser WebSockets cannot set Authorization. Only negotiate the public
+        # protocol; never echo the second (credential) value or put it in a URL.
+        protocols = websocket.scope["subprotocols"]
+        browser = "precue.audio.v1" in protocols
+        authenticated = paired(websocket.headers.get("authorization", ""))
+        if browser and config_token:
+            expected = "precue.auth." + config_token.encode().hex()
+            authenticated = any(secrets.compare_digest(value.encode(), expected.encode()) for value in protocols)
+        if not authenticated:
+            await websocket.close(code=1008)
+            return
+        await websocket.accept(subprotocol="precue.audio.v1" if browser else None)
         send_lock = asyncio.Lock()
 
         async def emit(event: dict[str, Any]) -> None:

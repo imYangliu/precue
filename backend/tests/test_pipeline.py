@@ -7,6 +7,7 @@ from pathlib import Path
 from typing import Any
 
 from fastapi.testclient import TestClient
+from starlette.websockets import WebSocketDisconnect
 import numpy as np
 import pytest
 
@@ -158,15 +159,14 @@ async def test_streaming_session_emits_final_and_skips_when_translation_disabled
 def test_http_health_and_config_endpoints():
     app = create_app(
         initial_config=AppConfig(asr_provider="mlx", translation_preset="chatecnu"),
-        auto_warmup=False,
+        auto_warmup=False, config_token="test",
     )
-    with TestClient(app) as client:
+    with TestClient(app, headers={"Authorization": "Bearer test"}) as client:
         r = client.get("/health")
         assert r.status_code == 200
         body = r.json()
         assert body["ok"] is True
-        assert body["asr_provider"] == "mlx"
-        assert body["translation_preset"] == "chatecnu"
+        assert set(body) == {"ok", "asr_status"}
 
         cfg = client.get("/config").json()
         assert "presets" in cfg
@@ -176,7 +176,7 @@ def test_http_health_and_config_endpoints():
 def test_websocket_audio_protocol_smoke():
     app = create_app(
         initial_config=AppConfig(asr_provider="mlx", translation_enabled=False),
-        auto_warmup=False,
+        auto_warmup=False, config_token="test",
     )
     # Inject fake ASR so smoke test does not download model weights
     app.state.pansub.asr_manager._engine = _FakeASR()
@@ -186,7 +186,7 @@ def test_websocket_audio_protocol_smoke():
         "",
         "",
     )
-    with TestClient(app) as client:
+    with TestClient(app, headers={"Authorization": "Bearer test"}) as client:
         with client.websocket_connect("/ws/audio") as ws:
             status_msg = ws.receive_json()
             assert status_msg["type"] == "status"
@@ -198,10 +198,10 @@ def test_websocket_audio_protocol_smoke():
 
 
 def test_presegmented_mlx_chunk(monkeypatch):
-    app = create_app(AppConfig(translation_enabled=True), auto_warmup=False)
+    app = create_app(AppConfig(translation_enabled=True), auto_warmup=False, config_token="test")
     engine = _FakeASR()
     monkeypatch.setattr(app.state.pansub.asr_manager, "get_engine", lambda cfg: engine)
-    with TestClient(app) as client:
+    with TestClient(app, headers={"Authorization": "Bearer test"}) as client:
         assert client.post("/transcribe-pcm", content=b"x").status_code == 400
         assert client.post("/transcribe-pcm", content=bytes(320002)).status_code == 413
         res = client.post("/transcribe-pcm?language=en", content=bytes(32000))
@@ -231,7 +231,7 @@ def test_mlx_tab_languages_survive_config_changes(monkeypatch, tmp_path):
 
     monkeypatch.setattr(engine, "transcribe", record)
     monkeypatch.setattr(state.asr_manager, "get_engine", lambda cfg: engine)
-    with TestClient(app) as client:
+    with TestClient(app, headers={"Authorization": "Bearer test"}) as client:
         for suffix in ["?language=ja", "?language=ko", ""]:
             assert client.post("/transcribe-pcm" + suffix, content=bytes(32000)).is_success
         assert languages == ["ja", "ko", "auto"]
@@ -292,3 +292,28 @@ def test_free_presets_and_provider_switch_clears_history(tmp_path):
     )
     assert cleared.translation_api_key == ""
 
+
+
+def test_pairing_covers_http_and_browser_websocket(monkeypatch):
+    app = create_app(AppConfig(translation_enabled=False), auto_warmup=False, config_token="test")
+    monkeypatch.setattr(app.state.pansub.asr_manager, "get_engine", lambda cfg: _FakeASR())
+    with TestClient(app) as client:
+        assert set(client.get("/health").json()) == {"ok", "asr_status"}
+        for method, path in [("GET", "/config"), ("POST", "/config"),
+                             ("POST", "/test-translation"), ("POST", "/transcribe-pcm")]:
+            for auth in ("", "Bearer wrong"):
+                assert client.request(method, path, headers={"Authorization": auth}).status_code == 401
+        assert client.post("/test-translation", headers={"Authorization": "Bearer test"}).is_success
+        protocol = "precue.audio.v1"
+        credential = "precue.auth.74657374"
+        for offered, origin in [([], None), ([protocol, "precue.auth.bad"], None),
+                                ([protocol, credential], "https://example.org")]:
+            with pytest.raises(WebSocketDisconnect):
+                with client.websocket_connect("/ws/audio", subprotocols=offered,
+                                              headers={"Origin": origin} if origin else {}):
+                    pytest.fail("unpaired socket accepted")
+        assert not app.state.pansub.sessions
+        with client.websocket_connect("/ws/audio", subprotocols=[protocol, credential],
+                                      headers={"Origin": "chrome-extension://" + "a" * 32}) as ws:
+            assert ws.accepted_subprotocol == protocol
+            assert ws.receive_json()["state"] == "connected"

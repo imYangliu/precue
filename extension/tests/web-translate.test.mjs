@@ -76,7 +76,7 @@ test("Google dict-chrome-ex multi-q fallback on 429, zh->auto normalization, and
     const msCfgWithKey = toRuntimeCloudConfig({
       translationPreset: "microsoft",
       aiSegmentationEnabled: true,
-      providers: { openai: { apiKey: "sk-test-should-not-be-called" } },
+      providers: { openai: { apiKey: "unused-fixture" } },
     });
     const subRes = await translateResegmentedBatchWithCloudAPI({
       spans: [

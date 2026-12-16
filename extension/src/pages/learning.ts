@@ -529,7 +529,7 @@ interface LearningPageData {
   $("exportAnkiBtn").addEventListener("click", () => {
     if (!computedVocab.length) return showToast("暂无可导出的词汇", true);
     const csv = "\ufeff" + L.exportVocabAnkiCsv(computedVocab, data.vocabState.aiVocabNotes || {});
-    downloadText(csv, `pansub-vocab-${new Date().toISOString().slice(0, 10)}.csv`, "text/csv;charset=utf-8");
+    downloadText(csv, `precue-vocab-${new Date().toISOString().slice(0, 10)}.csv`, "text/csv;charset=utf-8");
     showToast(`已导出 ${computedVocab.length} 条 Anki CSV 词汇卡`);
   });
 
@@ -541,7 +541,7 @@ interface LearningPageData {
       data.vocabState.aiVocabNotes || {},
       data.vocabState.aiHotspotNotes || {}
     );
-    downloadText(md, `pansub-study-${new Date().toISOString().slice(0, 10)}.md`, "text/markdown;charset=utf-8");
+    downloadText(md, `precue-study-${new Date().toISOString().slice(0, 10)}.md`, "text/markdown;charset=utf-8");
     showToast("已导出 Markdown 学习复盘笔记");
   });
 

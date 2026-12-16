@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Real YouTube & X End-to-End Automated Verification Runner for PanSub.
+ * Real YouTube & X End-to-End Automated Verification Runner for PreCue.
  *
  * Loads the real unpacked MV3 bundle (`extension/dist/`) in Playwright's
  * Google Chrome for Testing (full H.264/AAC/VP9/MSE codec support) using a
@@ -86,7 +86,7 @@ function parseArgs(argv) {
 }
 
 function printHelp() {
-  console.log(`PanSub Real YouTube & X E2E Verification Runner
+  console.log(`PreCue Real YouTube & X E2E Verification Runner
 
 Usage:
   npm run e2e:live [options]
@@ -117,7 +117,7 @@ Local overrides (optional, gitignored):
 }
 
 function loadPlaywright() {
-  const req = createRequire(import.meta.url);
+  const req = createRequire(resolve(REPO_DIR, "extension/package.json"));
   try {
     return req("playwright-core");
   } catch (err) {
@@ -404,7 +404,7 @@ async function detectPageBlock(page, site) {
 }
 
 /**
- * Inspect the rendered PanSub subtitle overlay across both light DOM (YouTube)
+ * Inspect the rendered PreCue subtitle overlay across both light DOM (YouTube)
  * and open Shadow DOM (X's `<pansub-player>`).
  */
 async function readOverlaySnapshot(page) {
@@ -682,7 +682,7 @@ async function runYouTubeScenario({
       await sleep(2500);
     }
 
-    // Locate and click real PanSub player button next to CC.
+    // Locate and click real PreCue player button next to CC.
     const ytpBtn = page.locator(".pansub-ytp-btn");
     await ytpBtn.waitFor({ state: "attached", timeout: 15000 });
     // Hover player to ensure controls are visible and clickable.
@@ -696,7 +696,7 @@ async function runYouTubeScenario({
       label: "YouTube tabId",
     });
 
-    // Wait for capturing + expected source (fail fast if PanSub overlay shows an error banner).
+    // Wait for capturing + expected source (fail fast if PreCue overlay shows an error banner).
     const activeOutcome = await waitForCondition(
       async () => {
         const s = await ext.getState(tabId);
@@ -716,7 +716,7 @@ async function runYouTubeScenario({
           "Run 'npm run e2e:login' once or pass '--cdp http://127.0.0.1:9222' to test native captions with a signed-in Chrome session.";
         return result;
       }
-      throw new Error(`PanSub overlay error: ${activeOutcome.fatalError}`);
+      throw new Error(`PreCue overlay error: ${activeOutcome.fatalError}`);
     }
     const activeState = activeOutcome.state;
     result.metrics.source = activeState.source;
@@ -1369,7 +1369,7 @@ async function runGenericMediaScenario({ name, url, ctx, ext, env, opts, runDir 
       { timeoutMs: 25000, intervalMs: 400, label: "generic media capturing state" }
     );
     if (activeOutcome.fatalError) {
-      throw new Error(`PanSub overlay error: ${activeOutcome.fatalError}`);
+      throw new Error(`PreCue overlay error: ${activeOutcome.fatalError}`);
     }
     result.metrics.source = activeOutcome.state.source;
     result.metrics.probeMs = Date.now() - triggerAt;
@@ -1469,7 +1469,7 @@ async function runLoginSession(chromium) {
 
 function formatReport(results, runDir) {
   const icon = { pass: "PASS", fail: "FAIL", blocked: "BLOCKED", skipped: "SKIP" };
-  const lines = ["", "=== PanSub Live E2E Verification Report ===", `Artifacts: ${runDir}`, ""];
+  const lines = ["", "=== PreCue Live E2E Verification Report ===", `Artifacts: ${runDir}`, ""];
   for (const r of results) {
     const firstSub = r.metrics.firstSubtitleMs ? ` firstSub=${r.metrics.firstSubtitleMs}ms` : "";
     const src = r.metrics.source ? ` source=${r.metrics.source}` : "";

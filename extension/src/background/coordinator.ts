@@ -55,6 +55,19 @@ export function createBackgroundCoordinator(options: BackgroundCoordinatorOption
   const sessions = new Map<number, TabSession>();
   const offscreen = new OffscreenManager();
   const traces = new TraceService();
+  // MV3 workers can sleep between events. Sweep on wake, policy change and hourly.
+  if (chrome.alarms) {
+    const sweep = () => void traces.getAll().catch(() => {});
+    const name = "precue-trace-expiry";
+    chrome.alarms.onAlarm.addListener(alarm => { if (alarm.name === name) sweep(); });
+    void chrome.alarms.get(name).then(alarm => {
+      if (!alarm) return chrome.alarms.create(name, { periodInMinutes: 60 });
+    });
+    chrome.storage.onChanged.addListener((changes, area) => {
+      if (area === "local" && changes.configStore) sweep();
+    });
+    sweep();
+  }
   const cache = new CacheService();
   const telemetry = new TelemetryService();
   const discardedTraces: TraceService = Object.create(traces, {

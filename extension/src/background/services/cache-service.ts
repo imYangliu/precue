@@ -1,3 +1,4 @@
+import { cachePageUrl, normalizeCacheVideoId } from "../../adapters/dom.ts";
 import type { SubtitleCue, TranslationCacheEntry } from "../../shared/types.ts";
 
 const TRANSLATION_CACHE_KEY = "translationCacheV1";
@@ -92,15 +93,22 @@ export function sanitizeCacheEntry(raw: unknown): TranslationCacheEntry | null {
   if (!polished.length && !covered.length && !asr.length) return null;
   return {
     updatedAt: Date.now(),
-    videoId: String(r.videoId || "").slice(0, 500),
+    videoId: normalizeCacheVideoId(String(r.videoId || "")).slice(0, 500),
     title: String(r.title || "").slice(0, 240),
-    url: String(r.url || "").slice(0, 600),
+    url: cachePageUrl(String(r.url || "")).slice(0, 600),
     source: r.source === "mse" ? "mse" : r.source === "capture" ? "capture" : "native",
     polished,
     covered,
     done,
     asr,
   };
+}
+
+// Older caches stored the page URL in both the index and the record.
+function cleanKey(key: string): string {
+  if (!/^https?:\/\//i.test(key)) return key;
+  const split = key.match(/^(.*)(\/(?:mse|native|capture)\/.*)$/);
+  return split ? cachePageUrl(split[1]) + split[2] : cachePageUrl(key);
 }
 
 export class CacheService {
@@ -122,6 +130,20 @@ export class CacheService {
       map && typeof map === "object" && !Array.isArray(map)
         ? ({ ...(map as Record<string, TranslationCacheEntry>) })
         : {};
+    let dirty = false;
+    for (const [oldKey, row] of Object.entries(clean)) {
+      if (!row || typeof row !== "object") continue;
+      const key = cleanKey(oldKey);
+      const url = cachePageUrl(String(row.url || ""));
+      const videoId = normalizeCacheVideoId(String(row.videoId || ""));
+      if (key === oldKey && url === row.url && videoId === row.videoId) continue;
+      delete clean[oldKey];
+      if (!clean[key] || clean[key].updatedAt <= row.updatedAt) {
+        clean[key] = { ...row, url, videoId };
+      }
+      dirty = true;
+    }
+    if (dirty) await chrome.storage.local.set({ [TRANSLATION_CACHE_KEY]: clean });
     this.memMap = clean;
     this.entryBytes.clear();
     for (const [k, v] of Object.entries(clean)) {
@@ -154,6 +176,7 @@ export class CacheService {
     if (typeof cacheKey !== "string" || !cacheKey || cacheKey.length > 700) {
       return Promise.resolve({ ok: false });
     }
+    cacheKey = cleanKey(cacheKey);
     const entry = sanitizeCacheEntry(rawEntry);
     if (!entry) return Promise.resolve({ ok: true, saved: false });
     const singleBytes = byteSize({ [cacheKey]: entry });

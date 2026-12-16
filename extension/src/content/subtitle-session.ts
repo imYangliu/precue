@@ -1,3 +1,4 @@
+import { cachePageUrl } from "../adapters/dom.ts";
 /**
  * Unified page-side subtitle playback session.
  * Collapses the 3 previously interleaved playback modes in content/index.tsx:
@@ -930,7 +931,7 @@ export class SubtitleSession {
       type: "star",
       videoId: vid,
       title: this.getDocumentTitleFn() || vid,
-      url: this.getLocationHrefFn(),
+      url: cachePageUrl(this.getLocationHrefFn()),
       videoSec,
       excerpt,
     };
@@ -954,7 +955,7 @@ export class SubtitleSession {
       sessionId: this.captureId,
       videoId: vid,
       cacheKey: `${vid}/capture/auto/live`,
-      entry: { videoId: vid, title: this.getDocumentTitleFn() || vid, url: this.getLocationHrefFn(), source: "capture", polished, covered: [] },
+      entry: { videoId: vid, title: this.getDocumentTitleFn() || vid, url: cachePageUrl(this.getLocationHrefFn()), source: "capture", polished, covered: [] },
     })
       .then((reply) => Boolean((reply as { ok?: boolean } | null)?.ok))
       .catch(() => false);
