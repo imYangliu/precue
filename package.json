@@ -1,0 +1,17 @@
+{
+  "name": "precue",
+  "license": "AGPL-3.0-or-later",
+  "private": true,
+  "scripts": {
+    "build": "npm --prefix extension run build",
+    "watch": "npm --prefix extension run watch",
+    "watch:tabs": "npm --prefix extension run watch:tabs",
+    "typecheck": "npm --prefix extension run typecheck",
+    "verify:shared": "node scripts/verify-shared.mjs",
+    "test:ext": "npm --prefix extension run test",
+    "test:backend": "cd backend && .venv/bin/pytest",
+    "test": "npm run build && npm run typecheck && npm run verify:shared && npm run test:ext && npm run test:backend",
+    "e2e:live": "node scripts/e2e-live.mjs",
+    "e2e:login": "node scripts/e2e-live.mjs --login"
+  }
+}

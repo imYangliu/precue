@@ -1,0 +1,23 @@
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.env
+.env.local
+backend/config.local.json
+backend/.pansub-token
+extension/local-secrets.js
+extension/node_modules/
+extension/dist/
+node_modules/
+.DS_Store
+*.log
+.dev-logs/
+.e2e-profile/
+.e2e-live.json
+
+# Internal review notes & Android client (excluded from public repo)
+android/
+extension/AUDIT-FIXES.md
+REVIEW.md
+**/REVIEW.md

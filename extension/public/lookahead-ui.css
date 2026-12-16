@@ -1,0 +1,50 @@
+.playback {
+  display: grid;
+  gap: 8px;
+  align-items: center;
+  background: #141c28;
+  border: 1px solid #27394b;
+  border-radius: 10px;
+  padding: 10px;
+  color: #cbd5e1;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.playback-row, .playback-toggle {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.playback-toggle { color: #e2e8f0; font-weight: 500; cursor: pointer; }
+.playback input { accent-color: #38bdf8; }
+#lookaheadDelaySec { width: 64px; }
+.playback button {
+  border: 1px solid #37485c;
+  border-radius: 14px;
+  background: #202c3b;
+  color: #e2e8f0;
+  padding: 4px 9px;
+  cursor: pointer;
+  font-size: 11.5px;
+}
+.playback button:hover:enabled, .playback button[aria-pressed="true"] {
+  color: #bae6fd;
+  background: #103956;
+  border-color: #38bdf8;
+}
+.playback button:disabled { cursor: default; opacity: .5; }
+#latencyReadout { font-size: 11.5px; color: #94c6dc; }
+.playback { min-width: 0; grid-template-columns: minmax(0, 1fr); }
+.playback select { min-width: 0; max-width: 100%; }
+#pretranslateHorizonSec, #avOffsetMs { width: 80px; margin-left: auto; }
+.playback summary { cursor: pointer; color: #94c6dc; }
+.playback details[open] summary { margin-bottom: 8px; }
+.pansub-dubbing {
+  display: flex; align-items: center; gap: 7px; padding: 8px 10px;
+  border-radius: 8px; font-size: 12px; line-height: 1.5;
+}
+.pansub-dubbing:has(input:disabled) { opacity: .55; }
+.pansub-dubbing:has(input:enabled) { color: #bae6fd; background: #103956; cursor: pointer; }
+.pansub-dubbing input { accent-color: #38bdf8; }
+#dubbingHint { margin: 4px 0; color: #94c6dc; font-size: 12px; line-height: 1.5; }

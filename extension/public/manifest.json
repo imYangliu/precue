@@ -1,0 +1,82 @@
+{
+  "manifest_version": 3,
+  "default_locale": "en",
+  "name": "__MSG_extName__",
+  "version": "0.4.0",
+  "description": "__MSG_extDescription__",
+  "permissions": [
+    "tabCapture",
+    "offscreen",
+    "storage",
+    "activeTab",
+    "scripting",
+    "webRequest"
+  ],
+  "host_permissions": [
+    "https://api.openai.com/*",
+    "https://chat.ecnu.edu.cn/*",
+    "https://*/*",
+    "http://127.0.0.1:8765/*",
+    "http://localhost:8765/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "options_page": "options.html",
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "__MSG_extActionTitle__",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "http://*/*",
+        "https://*/*"
+      ],
+      "exclude_matches": [
+        "*://challenges.cloudflare.com/*",
+        "*://*/cdn-cgi/challenge-platform/*",
+        "*://*.hcaptcha.com/*",
+        "*://www.google.com/recaptcha/*",
+        "*://www.recaptcha.net/recaptcha/*"
+      ],
+      "all_frames": true,
+      "js": [
+        "yt-bridge.js"
+      ],
+      "world": "MAIN",
+      "run_at": "document_start"
+    },
+    {
+      "matches": [
+        "http://*/*",
+        "https://*/*"
+      ],
+      "exclude_matches": [
+        "*://challenges.cloudflare.com/*",
+        "*://*/cdn-cgi/challenge-platform/*",
+        "*://*.hcaptcha.com/*",
+        "*://www.google.com/recaptcha/*",
+        "*://www.recaptcha.net/recaptcha/*"
+      ],
+      "all_frames": true,
+      "js": [
+        "content.js"
+      ],
+      "css": [
+        "overlay.css"
+      ],
+      "run_at": "document_idle"
+    }
+  ]
+}

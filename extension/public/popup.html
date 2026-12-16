@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <title>PreCue</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <div class="container">
+    <header class="header">
+      <div class="brand">
+        <span class="logo-mark" aria-hidden="true">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="4" width="20" height="16" rx="3" />
+            <path d="M6 14h6" />
+            <path d="M15 14h3" />
+            <path d="M6 10h3" />
+            <path d="M12 10h6" />
+          </svg>
+        </span>
+        <h1>PreCue</h1>
+        <span id="backendPill" class="pill online">就绪</span>
+      </div>
+      <div class="header-right">
+        <button id="openLearningBtn" class="icon-btn" type="button" title="学习复盘台" aria-label="学习复盘台">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20" />
+          </svg>
+        </button>
+        <button id="openTracesBtn" class="icon-btn" type="button" title="可观测台" aria-label="可观测台">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="22 12 18 12 15 21 9 3 6 12 2 12" />
+          </svg>
+        </button>
+        <button id="toggleLogBtn" class="icon-btn" type="button" title="调试日志" aria-label="调试日志">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="4 17 10 11 4 5" />
+            <line x1="12" y1="19" x2="20" y2="19" />
+          </svg>
+          <span id="logErrBadge" class="err-dot hidden"></span>
+        </button>
+        <button id="openOptionsBtn" class="icon-btn" type="button" title="完整设置" aria-label="完整设置">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3" />
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <section class="hero-card">
+      <div class="status-row">
+        <div class="status-left">
+          <span id="statusDot" class="status-dot"></span>
+          <span id="statusLabel">云端模式就绪</span>
+        </div>
+        <span id="asrModelBadge" class="badge">gpt-6.1-terra</span>
+      </div>
+      <div id="meterWrap" class="meter-track hidden">
+        <div id="meterBar" class="meter-fill"></div>
+      </div>
+      <div id="errorBox" class="error-box hidden"></div>
+      <button id="toggleBtn" class="primary-btn" type="button">开始识别当前标签页</button>
+
+      <div class="quick-bar">
+        <select id="modePreset" class="inline-select quick-select" title="视频字幕工作模式" aria-label="工作模式">
+          <option value="auto">自动模式</option>
+          <option value="native">原生字幕</option>
+          <option value="mse">深缓冲前瞻</option>
+          <option value="realtime">实时同传</option>
+          <option value="delay">延迟捕获</option>
+        </select>
+        <label class="quick-toggle" title="是否将外语字幕翻译为中文">
+          <span>译中文</span>
+          <span class="switch mini">
+            <input type="checkbox" id="translationEnabled" checked />
+            <span class="switch-track"></span>
+          </span>
+        </label>
+        <label class="quick-toggle" title="在白名单外语视频站自动启动字幕">
+          <span>自动开</span>
+          <span class="switch mini">
+            <input type="checkbox" id="autoStartEnabled" checked />
+            <span class="switch-track"></span>
+          </span>
+        </label>
+      </div>
+      <div id="siteRow" class="site-row hidden">
+        <span class="site-row-label">当前站点自动开</span>
+        <button id="toggleSiteBtn" class="site-chip" type="button" title="点击将当前网站加入/移出自动开启列表"></button>
+      </div>
+    </section>
+
+    <section class="web-card">
+      <div class="web-card-head">
+        <span class="web-card-title">网页双语翻译</span>
+        <span id="webStatusPill" class="web-status-pill">
+          <span id="webStatusDot" class="web-status-dot"></span>
+          <span id="webStatusText">简约</span>
+        </span>
+      </div>
+      <small id="webProvider"></small>
+      <div class="web-style-bar" id="webStyleBar" role="group" aria-label="网页翻译样式">
+        <button type="button" class="web-style-btn active" data-web-style="elegant">简约</button>
+        <button type="button" class="web-style-btn" data-web-style="underline">虚线</button>
+        <button type="button" class="web-style-btn" data-web-style="highlight">底色</button>
+        <button type="button" class="web-style-btn" data-web-style="blur">模糊</button>
+        <button type="button" class="web-style-btn" data-web-style="only">仅译</button>
+      </div>
+      <div class="web-card-actions">
+        <button id="translatePageBtn" class="web-trans-btn" type="button" title="双语翻译当前网页正文（快捷键 Alt+T）">
+          <span>双语翻译当前网页</span>
+          <kbd class="kbd-hint">Alt+T</kbd>
+        </button>
+        <button id="forcePageBtn" class="web-trans-btn force-btn hidden" type="button">仍翻译其中的外文段落</button>
+      </div>
+    </section>
+
+    <form id="configForm" class="form">
+      <details id="modelSection" class="disclosure">
+        <summary class="disclosure-summary">
+          <span>模型与高级参数</span>
+          <span class="disclosure-right">
+            <span id="modelSummaryVal" class="summary-meta">未配置 Key</span>
+            <svg class="chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9" /></svg>
+          </span>
+        </summary>
+        <div class="disclosure-body">
+          <div class="field">
+            <label for="translationPreset">翻译引擎</label>
+            <select id="translationPreset">
+              <option value="openai">OpenAI（大模型高质量）</option>
+              <option value="google">Google 翻译（浏览器免费 · 免 Key）</option>
+              <option value="microsoft">微软 Edge 翻译（浏览器免费 · 免 Key）</option>
+              <option value="chatecnu">ChatECNU（华东师大）</option>
+              <option value="local_kobold">本地 Koboldcpp</option>
+              <option value="local_llama">本地 llama.cpp</option>
+              <option value="custom">自定义 OpenAI 兼容 API</option>
+            </select>
+          </div>
+
+          <div id="browserMtHint" class="field-hint hidden">
+            免费内置翻译无需 API Key，可用于原生字幕与网页双语翻译；无字幕视频/播客语音转写仍可填写下方 OpenAI Key。
+          </div>
+
+          <div class="field-row">
+            <div id="modelFieldWrap" class="field">
+              <label for="translationModel">翻译模型</label>
+              <div class="input-with-btn">
+                <input id="translationModel" type="text" placeholder="gpt-6.1-terra" list="openaiModelsDatalist" />
+                <button id="fetchModelsBtn" class="mini-icon-btn" type="button" title="拉取 OpenAI 官方模型列表">↻</button>
+              </div>
+              <datalist id="openaiModelsDatalist"></datalist>
+            </div>
+            <div class="field">
+              <label for="openaiApiKey">
+                OpenAI Key <span id="keyHint" class="hint"></span>
+              </label>
+              <input id="openaiApiKey" type="password" placeholder="sk-..." autocomplete="off" />
+            </div>
+          </div>
+
+          <div id="modelPickerRow" class="field hidden">
+            <label for="modelPicker">已拉取官方模型（点击切换）</label>
+            <select id="modelPicker"></select>
+          </div>
+
+          <div id="reasoningRow" class="setting-row compact">
+            <div class="row-stack">
+              <label class="row-label">思考模式</label>
+              <span class="row-sub">起播/切进度自动用 gpt-6-luna 无思考快译</span>
+            </div>
+            <div class="seg-group" id="reasoningPills" role="group" aria-label="思考模式">
+              <button type="button" class="seg-btn" data-reasoning="none">关闭</button>
+              <button type="button" class="seg-btn" data-reasoning="low">轻度</button>
+              <button type="button" class="seg-btn" data-reasoning="medium">标准</button>
+              <button type="button" class="seg-btn" data-reasoning="high">深度</button>
+            </div>
+          </div>
+
+          <div class="setting-row compact">
+            <div class="row-stack">
+              <label class="row-label" for="speakerDiarization">区分说话人</label>
+              <span class="row-sub">MSE 音频模式调用 diarize 分人（部分账号易 429）</span>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="speakerDiarization" />
+              <span class="switch-track"></span>
+            </label>
+          </div>
+
+          <div id="delayRow" class="delay-block">
+            <div class="delay-head">
+              <span class="sub-label">直播 / 捕获延迟</span>
+              <span id="delaySummaryVal" class="summary-meta">5.0s</span>
+            </div>
+            <div class="delay-line">
+              <span class="sub-label">常规</span>
+              <div class="delay-inputs">
+                <input id="lookaheadDelaySec" type="number" min="0" max="60" step="0.5" value="5.0" />
+                <span class="unit">s</span>
+                <button type="button" class="mini-pill" data-delay="0">实时</button>
+                <button type="button" class="mini-pill" data-delay="3">3s</button>
+                <button type="button" class="mini-pill" data-delay="5">5s</button>
+                <button type="button" class="mini-pill" data-delay="8">8s</button>
+              </div>
+            </div>
+            <div class="delay-line">
+              <span class="sub-label">长前瞻</span>
+              <div class="delay-inputs">
+                <button type="button" class="mini-pill" data-delay="15">15s</button>
+                <button type="button" class="mini-pill" data-delay="30">30s</button>
+                <button type="button" class="mini-pill" data-delay="45">45s</button>
+                <button type="button" class="mini-pill" data-delay="60">60s</button>
+              </div>
+            </div>
+            <small id="delayHint" class="delay-hint"></small>
+          </div>
+
+          <div class="btn-row">
+            <button id="saveBtn" class="secondary-btn" type="submit">保存配置</button>
+            <button id="testBtn" class="secondary-btn" type="button">测试连通</button>
+          </div>
+        </div>
+      </details>
+
+      <div id="feedbackBox" class="feedback hidden"></div>
+    </form>
+
+    <section id="debugPanel" class="debug-panel hidden">
+      <div class="debug-head">
+        <span id="debugTitle">调试日志 (0)</span>
+        <div class="debug-actions">
+          <button id="openTracesFromLogBtn" class="mini-pill" type="button">观测台</button>
+          <button id="copyLogsBtn" class="mini-pill" type="button">复制</button>
+          <button id="exportLatencyBtn" class="mini-pill" type="button">延迟</button>
+          <button id="clearLogsBtn" class="mini-pill" type="button">清空</button>
+        </div>
+      </div>
+      <div id="latencyBar" class="debug-stats">暂无延迟统计</div>
+      <div id="debugLogList" class="debug-list"></div>
+    </section>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>

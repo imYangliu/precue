@@ -1,0 +1,22 @@
+{
+  "name": "pansub-extension",
+  "version": "0.4.0",
+  "license": "AGPL-3.0-or-later",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "watch": "node build.mjs --watch",
+    "watch:tabs": "node build.mjs --watch --reload-tabs",
+    "typecheck": "tsc --noEmit",
+    "test": "node build.mjs && node --test tests/*.test.mjs"
+  },
+  "dependencies": {
+    "preact": "^10.25.4"
+  },
+  "devDependencies": {
+    "@types/chrome": "^0.0.312",
+    "esbuild": "^0.25.0",
+    "typescript": "^5.8.2"
+  }
+}

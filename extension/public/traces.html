@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <title>PreCue 可观测性台 · LLM & ASR Traces</title>
+  <link rel="stylesheet" href="traces.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo">🔭</span>
+      <div>
+        <h1>PreCue 可观测性台</h1>
+        <p class="sub">实时追踪每次 LLM / ASR 调用的 System Prompt、多轮 Context、原始输入输出、Token 与缓存命中</p>
+      </div>
+    </div>
+    <div class="kpis" id="kpiBar">
+      <div class="kpi"><span class="k">调用数</span><strong id="kpiTotal">0</strong></div>
+      <div class="kpi"><span class="k">平均耗时</span><strong id="kpiAvg">—</strong></div>
+      <div class="kpi"><span class="k">平均缓存命中</span><strong id="kpiCache">—</strong></div>
+      <div class="kpi"><span class="k">异常</span><strong id="kpiErr">0</strong></div>
+    </div>
+    <div class="top-actions">
+      <button id="refreshBtn" class="btn ghost" type="button">刷新</button>
+      <button id="exportAllBtn" class="btn ghost" type="button">导出 JSON</button>
+      <button id="clearBtn" class="btn danger" type="button">清空记录</button>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <aside class="sidebar">
+      <div class="controls">
+        <input id="searchInput" type="search" placeholder="搜索输入、译文、模型或错误..." />
+        <div class="filters" id="filterBar">
+          <button class="chip active" data-filter="all" type="button">全部</button>
+          <button class="chip" data-filter="resegment_batch" type="button">语义预译</button>
+          <button class="chip" data-filter="asr_chunk" type="button">ASR转写</button>
+          <button class="chip" data-filter="other" type="button">单句/同传</button>
+          <button class="chip" data-filter="error" type="button">异常</button>
+        </div>
+      </div>
+      <div id="traceList" class="trace-list"></div>
+    </aside>
+
+    <section class="inspector" id="inspector">
+      <div id="emptyState" class="empty-state">
+        <div class="empty-icon">🔭</div>
+        <p>在左侧选择一条 Trace 查看完整的 <strong>System Prompt</strong>、<strong>多轮 Context</strong>、<strong>原始输入/输出</strong> 与 <strong>Token 缓存详情</strong>。</p>
+        <p class="muted">本页面会实时接收正在播放的 YouTube 视频产生的调用记录，无需手动刷新。</p>
+      </div>
+
+      <div id="detailView" class="detail hidden">
+        <div class="detail-header">
+          <div>
+            <div class="detail-title-row">
+              <span id="dKindBadge" class="kind-badge"></span>
+              <span id="dStatusBadge" class="status-badge"></span>
+              <h2 id="dModel"></h2>
+              <span id="dTraceId" class="mono muted"></span>
+            </div>
+            <div id="dMetaRow" class="meta-strip"></div>
+          </div>
+          <div class="detail-actions">
+            <button id="copyCurrentJsonBtn" class="btn ghost" type="button">复制本条 JSON</button>
+          </div>
+        </div>
+
+        <div id="dErrorBanner" class="err-banner hidden"></div>
+
+        <div class="tabs" id="tabBar">
+          <button class="tab active" data-tab="io" type="button">输入 / 输出</button>
+          <button class="tab" data-tab="context" type="button" id="tabContext">上下文 Context (0)</button>
+          <button class="tab" data-tab="system" type="button">系统提示词 System Prompt</button>
+          <button class="tab" data-tab="json" type="button">原始 JSON</button>
+        </div>
+
+        <div class="tab-body">
+          <div id="pane-io" class="pane">
+            <div class="section">
+              <div class="section-head">
+                <h3>输入 (User Prompt / Audio Input)</h3>
+                <button class="mini-btn" data-copy="input" type="button">复制</button>
+              </div>
+              <pre id="dInput" class="code-box"></pre>
+            </div>
+
+            <div class="section" id="parsedSection">
+              <div class="section-head">
+                <h3 id="parsedTitle">解析与时间轴对齐结果</h3>
+                <button class="mini-btn" data-copy="parsed" type="button">复制</button>
+              </div>
+              <div id="dParsedTable" class="cue-table"></div>
+            </div>
+
+            <div class="section">
+              <div class="section-head">
+                <h3>模型原始输出 (Raw Output)</h3>
+                <button class="mini-btn" data-copy="raw" type="button">复制</button>
+              </div>
+              <pre id="dRawOutput" class="code-box"></pre>
+            </div>
+          </div>
+
+          <div id="pane-context" class="pane hidden">
+            <div class="section-head">
+              <h3 id="contextSummary">随本次请求发送的历史对话上下文</h3>
+            </div>
+            <div id="dContextList" class="context-list"></div>
+          </div>
+
+          <div id="pane-system" class="pane hidden">
+            <div class="section-head">
+              <h3 id="systemSummary">System Prompt</h3>
+              <button class="mini-btn" data-copy="system" type="button">复制提示词</button>
+            </div>
+            <pre id="dSystemPrompt" class="code-box tall"></pre>
+          </div>
+
+          <div id="pane-json" class="pane hidden">
+            <div class="section-head">
+              <h3>完整 Trace Payload（含完整 messages[]，不含 API Key）</h3>
+              <button class="mini-btn" data-copy="json" type="button">复制 JSON</button>
+            </div>
+            <pre id="dRawJson" class="code-box tall"></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="traces.js"></script>
+</body>
+</html>

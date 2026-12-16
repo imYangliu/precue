@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <title>PreCue 学习复盘台 · 高频词汇与暂停重点</title>
+  <link rel="stylesheet" href="learning.css" />
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <div class="brand">
+        <span class="logo">📚</span>
+        <div>
+          <h1>PreCue 学习复盘台</h1>
+          <p class="subtitle">从已看视频与暂停/回听行为中自动提炼个人高频重要词汇与重点片段</p>
+        </div>
+      </div>
+      <div class="top-actions">
+        <button id="refreshBtn" class="btn ghost" type="button">刷新</button>
+        <button id="exportAnkiBtn" class="btn secondary" type="button">导出 Anki CSV</button>
+        <button id="exportMdBtn" class="btn secondary" type="button">导出笔记 (.md)</button>
+      </div>
+    </header>
+
+    <div id="toast" class="toast hidden"></div>
+
+    <section class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-label">已分析视频</div>
+        <div id="statVideos" class="stat-val">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">双语字幕句数</div>
+        <div id="statCues" class="stat-val">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">高频重要词汇 / 术语</div>
+        <div id="statVocab" class="stat-val accent">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">暂停 / 回听 / 标星热区</div>
+        <div id="statHotspots" class="stat-val warn">0</div>
+      </div>
+    </section>
+
+    <nav class="tabs" role="tablist">
+      <button class="tab active" data-tab="vocab" type="button">高频重要词汇</button>
+      <button class="tab" data-tab="hotspots" type="button">暂停与重点热区</button>
+      <button class="tab" data-tab="videos" type="button">历史视频库</button>
+    </nav>
+
+    <!-- Tab 1: Vocabulary -->
+    <section id="panel-vocab" class="panel active">
+      <div class="toolbar">
+        <input id="vocabSearch" class="search" type="search" placeholder="搜索词汇、短语或例句..." />
+        <label class="chip-toggle">
+          <input id="onlyPhrases" type="checkbox" />
+          <span>仅看术语短语</span>
+        </label>
+        <label class="chip-toggle">
+          <input id="onlyFocusVocab" type="checkbox" />
+          <span>仅看暂停命中</span>
+        </label>
+        <div class="spacer"></div>
+        <button id="batchAiVocabBtn" class="btn primary" type="button">✨ AI 批量精讲 Top 10</button>
+        <button id="restoreMasteredBtn" class="btn ghost" type="button">恢复已掌握词</button>
+      </div>
+      <div id="vocabList" class="card-list"></div>
+    </section>
+
+    <!-- Tab 2: Pause / Rewind / Star Hotspots -->
+    <section id="panel-hotspots" class="panel">
+      <div class="toolbar">
+        <input id="hotspotSearch" class="search" type="search" placeholder="过滤视频标题或片段字幕..." />
+        <div class="spacer"></div>
+        <button id="clearEventsBtn" class="btn ghost danger" type="button">清空行为记录</button>
+      </div>
+      <div id="hotspotList" class="card-list"></div>
+    </section>
+
+    <!-- Tab 3: Video History -->
+    <section id="panel-videos" class="panel">
+      <div class="toolbar">
+        <input id="videoSearch" class="search" type="search" placeholder="搜索历史视频标题或链接..." />
+        <div class="spacer"></div>
+        <span id="glossarySummary" class="hint-text"></span>
+      </div>
+      <div id="videoList" class="card-list"></div>
+    </section>
+  </div>
+
+  <script src="learning.js"></script>
+</body>
+</html>

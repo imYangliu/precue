@@ -1,0 +1,85 @@
+{
+  "defaults": {
+    "translationModel": "gpt-6.1-terra",
+    "fastTranslationModel": "gpt-6-luna",
+    "legacyOpenaiModel": "gpt-6-luna",
+    "asrModel": "gpt-live-transcribe",
+    "batchAsrModel": "gpt-transcribe",
+    "diarizeAsrModel": "gpt-4o-transcribe-diarize",
+    "realtimeTranslateModel": "gpt-realtime-translate",
+    "mlxModel": "mlx-community/whisper-large-v3-turbo",
+    "backendUrl": "http://127.0.0.1:8765",
+    "ttsModel": "gpt-4o-mini-tts",
+    "ttsVoice": "coral"
+  },
+  "validAsrModels": [
+    "gpt-realtime-translate",
+    "gpt-live-transcribe",
+    "gpt-4o-transcribe-diarize",
+    "gpt-transcribe"
+  ],
+  "validTtsModels": [
+    "gpt-4o-mini-tts",
+    "tts-1",
+    "tts-1-hd"
+  ],
+  "validTtsVoices": [
+    "coral",
+    "alloy",
+    "ash",
+    "ballad",
+    "echo",
+    "fable",
+    "nova",
+    "onyx",
+    "sage",
+    "shimmer",
+    "verse"
+  ],
+  "sourceLanguages": [
+    "auto",
+    "en",
+    "ja",
+    "ko",
+    "fr",
+    "de",
+    "es",
+    "ru",
+    "pt",
+    "it",
+    "ar",
+    "hi",
+    "th",
+    "zh"
+  ],
+  "presets": {
+    "openai": {
+      "baseUrl": "https://api.openai.com/v1",
+      "model": "gpt-6.1-terra"
+    },
+    "google": {
+      "baseUrl": "https://translate.googleapis.com/translate_a/single",
+      "model": "google-translate"
+    },
+    "microsoft": {
+      "baseUrl": "https://edge.microsoft.com/translate/translatetext",
+      "model": "microsoft-edge-translate"
+    },
+    "chatecnu": {
+      "baseUrl": "https://chat.ecnu.edu.cn/open/api/v1",
+      "model": "ecnu-plus"
+    },
+    "local_kobold": {
+      "baseUrl": "http://127.0.0.1:5001/v1",
+      "model": "HY-MT2-7B"
+    },
+    "local_llama": {
+      "baseUrl": "http://127.0.0.1:8080/v1",
+      "model": "HY-MT2-7B"
+    },
+    "custom": {
+      "baseUrl": "https://api.openai.com/v1",
+      "model": "gpt-6.1-terra"
+    }
+  }
+}

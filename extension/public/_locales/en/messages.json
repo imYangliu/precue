@@ -1,0 +1,16 @@
+{
+  "sourceAuto": { "message": "Auto-detect any language" },
+  "delayHint": { "message": "Live DVR seeks back once. Capture buffers 0–60s. Capture uses batches from 15s, except for single-stage interpretation. Choose 0s for calls." },
+  "extName": {
+    "message": "PreCue — Lookahead Bilingual Subtitles & Web Translator",
+    "description": "Extension name shown in Chrome Web Store and chrome://extensions"
+  },
+  "extDescription": {
+    "message": "Lookahead bilingual subtitles, live voice dubbing, and immersive webpage translation for any video or article — powered by free Google/Edge MT, cloud AI, or local Apple Silicon MLX.",
+    "description": "Extension description shown in Chrome Web Store and chrome://extensions"
+  },
+  "extActionTitle": {
+    "message": "PreCue — Lookahead Bilingual Subtitles",
+    "description": "Toolbar icon tooltip"
+  }
+}

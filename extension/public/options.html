@@ -1,0 +1,695 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>PreCue 设置</title>
+  <link rel="stylesheet" href="options.css" />
+</head>
+<body>
+  <div class="shell">
+    <!-- Sticky Left Navigation Rail -->
+    <aside class="sidebar" aria-label="设置导航">
+      <div class="sidebar-brand">
+        <span class="logo-mark" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="4" width="20" height="16" rx="3" />
+            <path d="M6 14h6" />
+            <path d="M15 14h3" />
+            <path d="M6 10h3" />
+            <path d="M12 10h6" />
+          </svg>
+        </span>
+        <div class="brand-text">
+          <h1>PreCue</h1>
+          <span class="brand-ver">字幕与双语翻译</span>
+        </div>
+      </div>
+
+      <div class="sidebar-status">
+        <div class="status-kv">
+          <span class="kv-label">当前引擎</span>
+          <span id="activePresetBadge" class="pill online">当前：OpenAI</span>
+        </div>
+        <div class="status-kv">
+          <span class="kv-label">运行模式</span>
+          <span id="runModeBadge" class="kv-val">纯云端直连</span>
+        </div>
+      </div>
+
+      <nav class="nav" aria-label="配置分区">
+        <a class="nav-item active" href="#sec-general" data-section="sec-general" aria-current="location">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="3" />
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+          </svg>
+          <span>通用与字幕</span>
+        </a>
+        <a class="nav-item" href="#sec-providers" data-section="sec-providers">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4" />
+          </svg>
+          <span>翻译引擎与密钥</span>
+        </a>
+        <a class="nav-item" href="#sec-playback" data-section="sec-playback">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="10" />
+            <polyline points="12 6 12 12 16 14" />
+          </svg>
+          <span>播放与前瞻</span>
+        </a>
+        <a class="nav-item" href="#sec-dubbing" data-section="sec-dubbing">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+          </svg>
+          <span>中文配音</span>
+        </a>
+        <a class="nav-item" href="#sec-rules" data-section="sec-rules">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+            <polyline points="14 2 14 8 20 8" />
+            <line x1="16" y1="13" x2="8" y2="13" />
+            <line x1="16" y1="17" x2="8" y2="17" />
+          </svg>
+          <span>规则与提示词</span>
+        </a>
+        <a class="nav-item" href="#sec-data" data-section="sec-data">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <ellipse cx="12" cy="5" rx="9" ry="3" />
+            <path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3" />
+            <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5" />
+          </svg>
+          <span>缓存与重置</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-foot">
+        <button id="openLearningBtn" class="nav-util-btn" type="button">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20" />
+          </svg>
+          <span>学习复盘台</span>
+        </button>
+        <button id="openTracesBtn" class="nav-util-btn" type="button">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="22 12 18 12 15 21 9 3 6 12 2 12" />
+          </svg>
+          <span>可观测台</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content Column -->
+    <div class="main-wrap">
+      <header class="sticky-bar">
+        <div class="sticky-bar-left">
+          <h2 class="page-heading">设置</h2>
+          <span id="dirtyBadge" class="dirty-badge hidden" aria-live="polite">未保存更改</span>
+        </div>
+        <div class="sticky-bar-actions">
+          <button id="saveAllBtn" class="btn primary" type="button" disabled>
+            <span>保存全部配置</span>
+            <kbd id="saveShortcutHint" class="kbd">⌘S</kbd>
+          </button>
+        </div>
+      </header>
+
+      <main class="content">
+        <!-- SECTION 1: General & Subtitle Behavior -->
+        <section id="sec-general" class="section-block">
+          <div class="section-header">
+            <h3>通用与字幕</h3>
+            <p class="section-desc">控制默认翻译引擎、源语言检测以及视频字幕的自动化行为。</p>
+          </div>
+
+          <div class="panel">
+            <div class="field-row">
+              <div class="field">
+                <label for="translationPreset">当前生效的翻译后端</label>
+                <select id="translationPreset">
+                  <option value="openai">OpenAI Platform（大模型高质量）</option>
+                  <option value="google">Google 翻译（浏览器内置免费）</option>
+                  <option value="microsoft">微软 Edge 翻译（浏览器内置免费）</option>
+                  <option value="chatecnu">ChatECNU（华东师大）</option>
+                  <option value="local_kobold">本地 Koboldcpp (HY-MT2-7B)</option>
+                  <option value="local_llama">本地 llama.cpp (HY-MT2-7B)</option>
+                  <option value="custom">自定义 OpenAI 兼容 API</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="sourceLanguage">视频源语言</label>
+                <select id="sourceLanguage">
+                  <option value="auto">自动检测任意语言</option>
+                  <option value="en">英文 (English)</option>
+                  <option value="ja">日语 (日本語)</option>
+                  <option value="ko">韩语 (한국어)</option>
+                  <option value="fr">法语 (Français)</option>
+                  <option value="de">德语 (Deutsch)</option>
+                  <option value="es">西班牙语 (Español)</option>
+                  <option value="ru">俄语 (Русский)</option>
+                  <option value="pt">葡萄牙语 (Português)</option>
+                  <option value="it">意大利语 (Italiano)</option>
+                  <option value="ar">阿拉伯语 (العربية)</option>
+                  <option value="hi">印地语 (हिन्दी)</option>
+                  <option value="th">泰语 (ไทย)</option>
+                  <option value="zh">中文 (不翻译)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="divider"></div>
+
+            <div class="switch-list">
+              <label class="switch-row" for="translationEnabled">
+                <div class="switch-copy">
+                  <span class="switch-title">开启实时翻译为中文</span>
+                  <span class="switch-sub">关闭后仅展示原文与断句字幕，不调用翻译接口</span>
+                </div>
+                <span class="switch">
+                  <input id="translationEnabled" type="checkbox" checked />
+                  <span class="switch-track"></span>
+                </span>
+              </label>
+
+              <label class="switch-row" for="aiSegmentationEnabled">
+                <div class="switch-copy">
+                  <span class="switch-title">AI 智能断句</span>
+                  <span class="switch-sub">快节奏口播自动切短句（10–22 字单行）并吸附音频换气停顿</span>
+                </div>
+                <span class="switch">
+                  <input id="aiSegmentationEnabled" type="checkbox" checked />
+                  <span class="switch-track"></span>
+                </span>
+              </label>
+
+              <label class="switch-row" for="autoStartEnabled">
+                <div class="switch-copy">
+                  <span class="switch-title">外语视频 / 播客自动开启字幕</span>
+                  <span class="switch-sub">在下方预载站点播放非中文内容时自动挂载双语字幕</span>
+                </div>
+                <span class="switch">
+                  <input id="autoStartEnabled" type="checkbox" checked />
+                  <span class="switch-track"></span>
+                </span>
+              </label>
+
+              <label class="switch-row" for="speakerDiarization">
+                <div class="switch-copy">
+                  <span class="switch-title">区分说话人 (A / B / C / D)</span>
+                  <span class="switch-sub">播客与辩论场景标出说话人；依赖 diarize 模型，部分账号更易触发 429</span>
+                </div>
+                <span class="switch">
+                  <input id="speakerDiarization" type="checkbox" />
+                  <span class="switch-track"></span>
+                </span>
+              </label>
+            </div>
+
+            <div class="divider"></div>
+
+            <div class="field-row">
+              <div class="field">
+                <label for="runMode">语音识别运行模式</label>
+                <select id="runMode">
+                  <option value="cloud">纯云端直连（无需本地后端）</option>
+                  <option value="local">本地 MLX 后端（免费本地 Whisper）</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="silenceCommitMs">实时捕获停顿断句 (ms)</label>
+                <input id="silenceCommitMs" type="number" min="250" max="2000" step="50" />
+              </div>
+            </div>
+
+            <div id="localTokenWrap" class="field">
+              <div class="label-line">
+                <label for="backendToken">本地 MLX 配对令牌 <span class="label-note">backend/.pansub-token</span></label>
+                <span id="localTokenTag" class="mini-tag">仅本地模式使用</span>
+              </div>
+              <div class="secret-row">
+                <input id="backendToken" type="password" autocomplete="off" placeholder="仅切换「本地 MLX 后端」时填写" />
+                <button class="btn ghost toggle-vis" data-target="backendToken" data-label="本地 MLX 配对令牌" aria-controls="backendToken" aria-pressed="false" aria-label="显示本地 MLX 配对令牌" type="button">显示</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- SECTION 2: Translation Providers & API Keys -->
+        <section id="sec-providers" class="section-block">
+          <div class="section-header">
+            <h3>翻译引擎与密钥</h3>
+            <p class="section-desc">各服务密钥独立存储，切换默认翻译后端互不覆盖。</p>
+          </div>
+
+          <!-- Free Browser MT Card -->
+          <article class="panel provider-card" data-provider-card="google,microsoft">
+            <div class="panel-head">
+              <div>
+                <h4>浏览器内置免费翻译（Google / 微软 Edge）</h4>
+                <p class="panel-desc">零 API Key、毫秒级响应，适用于网页双语翻译与原生字幕预译；无字幕视频语音转写仍可搭配 OpenAI 或本地 MLX。</p>
+              </div>
+              <span class="pill online">免费免 Key</span>
+            </div>
+
+            <div class="mt-grid">
+              <div class="mt-tile" data-provider-tile="google">
+                <div class="mt-tile-top">
+                  <span class="mt-name">Google 翻译</span>
+                  <span class="mt-tag">Chrome 内置</span>
+                </div>
+                <p class="mt-desc">支持多段落批量直译，自动故障切换备选节点。</p>
+                <div class="mt-actions">
+                  <button id="testGoogleBtn" class="btn secondary btn-sm" type="button">测试</button>
+                  <button id="useGoogleBtn" class="btn ghost btn-sm" type="button" aria-pressed="false" disabled>设为默认</button>
+                </div>
+              </div>
+
+              <div class="mt-tile" data-provider-tile="microsoft">
+                <div class="mt-tile-top">
+                  <span class="mt-name">微软 Edge 翻译</span>
+                  <span class="mt-tag">Edge 内置</span>
+                </div>
+                <p class="mt-desc">原生 JSON 数组批量接口，稳定且对长文友好。</p>
+                <div class="mt-actions">
+                  <button id="testMicrosoftBtn" class="btn secondary btn-sm" type="button">测试</button>
+                  <button id="useMicrosoftBtn" class="btn ghost btn-sm" type="button" aria-pressed="false" disabled>设为默认</button>
+                </div>
+              </div>
+            </div>
+            <div id="browserMtFeedback" class="mini-feedback hidden" aria-live="polite"></div>
+          </article>
+
+          <!-- OpenAI Platform Card -->
+          <article class="panel provider-card" data-provider-card="openai">
+            <div class="panel-head">
+              <div>
+                <h4>OpenAI Platform</h4>
+                <p class="panel-desc">用于高质量大模型上下文翻译（支持前缀缓存）、云端语音识别（ASR）以及中文 TTS 配音。</p>
+              </div>
+              <span id="openaiBadge" class="pill">未配置</span>
+            </div>
+
+            <div class="field-row">
+              <div class="field">
+                <label for="openaiBaseUrl">Base URL</label>
+                <input id="openaiBaseUrl" type="url" placeholder="https://api.openai.com/v1" />
+              </div>
+              <div class="field">
+                <label for="openaiApiKey">API Key <span id="openaiKeyHint" class="hint"></span></label>
+                <div class="secret-row">
+                  <input id="openaiApiKey" type="password" placeholder="sk-..." autocomplete="off" />
+                  <button class="btn ghost toggle-vis" data-target="openaiApiKey" data-label="OpenAI API Key" aria-controls="openaiApiKey" aria-pressed="false" aria-label="显示 OpenAI API Key" type="button">显示</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="field-row">
+              <div class="field">
+                <div class="label-line">
+                  <label for="openaiModel">默认翻译模型</label>
+                  <button id="fetchOpenaiModelsBtn" class="inline-action" type="button">拉取官方列表</button>
+                </div>
+                <input id="openaiModel" type="text" placeholder="gpt-6.1-terra" list="openaiModelsList" />
+                <datalist id="openaiModelsList"></datalist>
+                <select id="openaiModelPicker" class="hidden picker-select" aria-label="从拉取的模型列表中选择"></select>
+              </div>
+              <div class="field">
+                <label for="openaiAsrModel">默认云端语音识别（ASR）模型</label>
+                <select id="openaiAsrModel">
+                  <option value="gpt-realtime-translate">gpt-realtime-translate（单阶段实时同传）</option>
+                  <option value="gpt-live-transcribe">gpt-live-transcribe（实时直出）</option>
+                  <option value="gpt-4o-transcribe-diarize">gpt-4o-transcribe-diarize（辩论分人）</option>
+                  <option value="gpt-transcribe">gpt-transcribe（省钱高并发）</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="field-row">
+              <div class="field">
+                <label for="reasoningEffort">思考模式（Reasoning Effort）</label>
+                <select id="reasoningEffort">
+                  <option value="none">关闭（none · 延迟最低，推荐字幕）</option>
+                  <option value="minimal">极简思考（minimal）</option>
+                  <option value="low">轻度思考（low · 兼顾质量与速度）</option>
+                  <option value="medium">标准思考（medium · 复杂播客/长文）</option>
+                  <option value="high">深度思考（high · 最高质量，耗时更长）</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="fastTranslationModel">起播 / 切进度快译模型 <span class="label-note">强制无思考</span></label>
+                <input id="fastTranslationModel" type="text" placeholder="gpt-6-luna（留空则始终用主模型）" list="openaiModelsList" />
+              </div>
+            </div>
+
+            <div class="panel-foot">
+              <button id="testOpenaiBtn" class="btn secondary" type="button">测试 OpenAI 翻译</button>
+              <button id="useOpenaiBtn" class="btn ghost" type="button" aria-pressed="false" disabled>设为当前翻译后端</button>
+            </div>
+            <div id="openaiFeedback" class="mini-feedback hidden" aria-live="polite"></div>
+          </article>
+
+          <!-- ChatECNU Card -->
+          <article class="panel provider-card" data-provider-card="chatecnu">
+            <div class="panel-head">
+              <div>
+                <h4>ChatECNU（华东师范大学）</h4>
+                <p class="panel-desc">兼容 OpenAI 接口，可搭配 OpenAI ASR 或本地 MLX Whisper 做低成本中文翻译。</p>
+              </div>
+              <span id="ecnuBadge" class="pill">未配置</span>
+            </div>
+
+            <div class="field-row">
+              <div class="field">
+                <label for="ecnuBaseUrl">Base URL</label>
+                <input id="ecnuBaseUrl" type="url" placeholder="https://chat.ecnu.edu.cn/open/api/v1" />
+              </div>
+              <div class="field">
+                <label for="ecnuApiKey">API Key <span id="ecnuKeyHint" class="hint"></span></label>
+                <div class="secret-row">
+                  <input id="ecnuApiKey" type="password" placeholder="填入 ChatECNU Key" autocomplete="off" />
+                  <button class="btn ghost toggle-vis" data-target="ecnuApiKey" data-label="ChatECNU API Key" aria-controls="ecnuApiKey" aria-pressed="false" aria-label="显示 ChatECNU API Key" type="button">显示</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="field-row">
+              <div class="field">
+                <label for="ecnuModel">默认模型</label>
+                <select id="ecnuModel">
+                  <option value="ecnu-plus">ecnu-plus（推荐：快、并发 5）</option>
+                  <option value="ecnu-max">ecnu-max（旗舰：高质量、并发 3）</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="ecnuCustomModel">自定义模型名 <span class="label-note">可选</span></label>
+                <input id="ecnuCustomModel" type="text" placeholder="留空使用左侧所选模型" />
+              </div>
+            </div>
+
+            <div class="panel-foot">
+              <button id="testEcnuBtn" class="btn secondary" type="button">测试 ChatECNU 翻译</button>
+              <button id="useEcnuBtn" class="btn ghost" type="button" aria-pressed="false" disabled>设为当前翻译后端</button>
+            </div>
+            <div id="ecnuFeedback" class="mini-feedback hidden" aria-live="polite"></div>
+          </article>
+
+          <!-- Local / Custom OpenAI-Compatible API Card -->
+          <article class="panel provider-card" data-provider-card="custom,local_kobold,local_llama">
+            <div class="panel-head">
+              <div>
+                <h4>本地模型 &amp; 自定义 OpenAI 兼容 API</h4>
+                <p class="panel-desc">支持 Koboldcpp / llama.cpp 运行 HY-MT2-7B，或接入 DeepSeek、OpenRouter 等任意兼容端点。</p>
+              </div>
+              <span class="pill neutral">可选</span>
+            </div>
+
+            <div class="field-row">
+              <div class="field">
+                <label for="koboldBaseUrl">本地 Koboldcpp (HY-MT2-7B) URL</label>
+                <div class="secret-row">
+                  <input id="koboldBaseUrl" type="url" placeholder="http://127.0.0.1:5001/v1" />
+                  <button id="useKoboldBtn" class="btn ghost btn-sm" type="button" aria-pressed="false" disabled>使用</button>
+                </div>
+              </div>
+              <div class="field">
+                <label for="llamaBaseUrl">本地 llama.cpp URL</label>
+                <div class="secret-row">
+                  <input id="llamaBaseUrl" type="url" placeholder="http://127.0.0.1:8080/v1" />
+                  <button id="useLlamaBtn" class="btn ghost btn-sm" type="button" aria-pressed="false" disabled>使用</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="customBaseUrl">自定义 API Base URL</label>
+              <input id="customBaseUrl" type="url" placeholder="https://api.deepseek.com/v1" />
+            </div>
+
+            <div class="field-row">
+              <div class="field">
+                <label for="customModel">自定义模型名</label>
+                <input id="customModel" type="text" placeholder="deepseek-chat / HY-MT2-7B" />
+              </div>
+              <div class="field">
+                <label for="customApiKey">自定义 API Key</label>
+                <div class="secret-row">
+                  <input id="customApiKey" type="password" placeholder="本地模型可留空" autocomplete="off" />
+                  <button class="btn ghost toggle-vis" data-target="customApiKey" data-label="自定义 API Key" aria-controls="customApiKey" aria-pressed="false" aria-label="显示自定义 API Key" type="button">显示</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="panel-foot">
+              <button id="testCustomBtn" class="btn secondary" type="button">测试自定义 API</button>
+              <button id="useCustomBtn" class="btn ghost" type="button" aria-pressed="false" disabled>使用自定义 API</button>
+            </div>
+            <div id="customFeedback" class="mini-feedback hidden" aria-live="polite"></div>
+          </article>
+        </section>
+
+        <!-- SECTION 3: Playback, Lookahead & Telemetry -->
+        <section id="sec-playback" class="section-block">
+          <div class="section-header">
+            <h3>播放与前瞻</h3>
+            <p class="section-desc">控制字幕来源优先级、提前预译窗口以及直播/标签页捕获的音画同步延迟。</p>
+          </div>
+
+          <section class="panel playback">
+            <div class="field-row">
+              <div class="field">
+                <label for="subtitleSource">字幕来源 <span class="label-note">下次启动生效</span></label>
+                <select id="subtitleSource">
+                  <option value="auto">自动（原生字幕 → MSE 音频前瞻 → 捕获）</option>
+                  <option value="native">仅原生字幕</option>
+                  <option value="mse">MSE 未来音频前瞻（直播可回退）</option>
+                  <option value="capture">音频捕获（通用网页/兜底）</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="pretranslateHorizonSec">原生 / MSE 提前预译窗口</label>
+                <select id="pretranslateHorizonSec">
+                  <option value="15">15 秒</option>
+                  <option value="30">30 秒</option>
+                  <option value="45">45 秒</option>
+                  <option value="60">60 秒</option>
+                  <option value="90">90 秒</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="divider"></div>
+
+            <label class="switch-row playback-toggle" for="lookaheadEnabled">
+              <div class="switch-copy">
+                <span class="switch-title">直播 DVR 回退 / 捕获音画同步延迟</span>
+                <span class="switch-sub">微幅延后画面与音频，让译文与开口精准对齐（通话场景请设 0s）</span>
+              </div>
+              <span class="switch">
+                <input id="lookaheadEnabled" type="checkbox" checked />
+                <span class="switch-track"></span>
+              </span>
+            </label>
+
+            <div class="delay-panel">
+              <div class="playback-row">
+                <label class="delay-label" for="lookaheadDelaySec">常规延迟</label>
+                <div class="delay-input-group">
+                  <input id="lookaheadDelaySec" type="number" min="0" max="60" step="0.5" value="5.0" aria-label="延迟秒数" />
+                  <span class="unit">秒</span>
+                </div>
+                <div class="pill-group">
+                  <button type="button" data-delay="0">实时</button>
+                  <button type="button" data-delay="3">3s</button>
+                  <button type="button" data-delay="5">5s</button>
+                  <button type="button" data-delay="8">8s</button>
+                  <button type="button" id="recommendDelay" title="应用推荐延迟" disabled>推荐</button>
+                </div>
+              </div>
+
+              <div class="playback-row">
+                <span class="delay-label">长前瞻</span>
+                <div class="pill-group">
+                  <button type="button" data-delay="15">15s</button>
+                  <button type="button" data-delay="30">30s</button>
+                  <button type="button" data-delay="45">45s</button>
+                  <button type="button" data-delay="60">60s</button>
+                </div>
+              </div>
+              <small id="delayHint" class="delay-hint"></small>
+            </div>
+
+            <div class="field-row">
+              <div class="field">
+                <label for="lookaheadAlign">字幕对齐方式</label>
+                <select id="lookaheadAlign" aria-label="字幕对齐方式">
+                  <option value="start">句首对齐 · 熟肉体验</option>
+                  <option value="end">句尾对齐 · 低延迟</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="avOffsetMs">高级画面偏移 <span class="label-note">正值推迟画面</span></label>
+                <div class="delay-input-group">
+                  <input id="avOffsetMs" type="number" min="-500" max="500" step="1" value="0" />
+                  <span class="unit">ms</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="telemetry-bar playback-row">
+              <span id="latencyReadout" aria-live="polite">识别完成后显示延迟统计</span>
+              <div class="telemetry-actions">
+                <button id="exportLatency" type="button" hidden>导出延迟日志</button>
+                <button id="clearLatency" type="button">清空统计</button>
+              </div>
+            </div>
+          </section>
+        </section>
+
+        <!-- SECTION 4: Chinese Dubbing -->
+        <section id="sec-dubbing" class="section-block">
+          <div class="section-header">
+            <h3>中文配音</h3>
+            <p class="section-desc">将翻译后的中文字幕合成为自然中文语音，与视频时间轴同步播放（需配置 OpenAI API Key）。</p>
+          </div>
+
+          <div class="panel">
+            <label class="switch-row" for="videoDubbingEnabled">
+              <div class="switch-copy">
+                <span class="switch-title">开启录播视频中文配音（OpenAI TTS）</span>
+                <span class="switch-sub">支持原生字幕与 MSE/HLS 时间轴，按段落批量合成并自动锁定单一主讲音色</span>
+              </div>
+              <span class="switch">
+                <input id="videoDubbingEnabled" type="checkbox" />
+                <span class="switch-track"></span>
+              </span>
+            </label>
+
+            <div id="videoDubbingFields" class="field-row-3">
+              <div class="field">
+                <label for="videoDubbingMode">原视频声音处理</label>
+                <select id="videoDubbingMode">
+                  <option value="duck">压低原声（约 12%）</option>
+                  <option value="mute">原声完全静音</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="videoDubbingVoice">默认中文音色</label>
+                <select id="videoDubbingVoice">
+                  <option value="coral">coral（推荐：自然女声）</option>
+                  <option value="ash">ash（自然男声）</option>
+                  <option value="sage">sage（温和女声）</option>
+                  <option value="nova">nova（清亮女声）</option>
+                  <option value="onyx">onyx（沉稳男声）</option>
+                  <option value="alloy">alloy（中性均衡）</option>
+                  <option value="echo">echo（清爽男声）</option>
+                  <option value="shimmer">shimmer（柔和女声）</option>
+                  <option value="verse">verse（表达力强）</option>
+                  <option value="ballad">ballad（叙事感）</option>
+                  <option value="fable">fable（播讲风格）</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="videoDubbingModel">TTS 模型</label>
+                <select id="videoDubbingModel">
+                  <option value="gpt-4o-mini-tts">gpt-4o-mini-tts（推荐）</option>
+                  <option value="tts-1">tts-1（低延迟）</option>
+                  <option value="tts-1-hd">tts-1-hd（高音质）</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="divider"></div>
+
+            <label class="pansub-dubbing switch-row" for="realtimeDubbingEnabled">
+              <div class="switch-copy">
+                <span class="switch-title">开启同传语音配音</span>
+                <span class="switch-sub">仅在使用 <code>gpt-realtime-translate</code> 单阶段实时同传且处于云端模式时可用</span>
+              </div>
+              <span class="switch">
+                <input id="realtimeDubbingEnabled" type="checkbox" disabled />
+                <span class="switch-track"></span>
+              </span>
+            </label>
+            <p id="dubbingHint" class="inline-note" hidden>仅云端捕获使用单阶段同传，直接输出中文。MSE 使用 gpt-transcribe 和独立翻译模型。</p>
+          </div>
+        </section>
+
+        <!-- SECTION 5: Auto-Start Rules & Prompts -->
+        <section id="sec-rules" class="section-block">
+          <div class="section-header">
+            <h3>规则与提示词</h3>
+            <p class="section-desc">管理自动开启站点、KISS 兼容网页翻译规则订阅，以及术语表和翻译风格指令。</p>
+          </div>
+
+          <div class="panel">
+            <div class="field">
+              <div class="label-line">
+                <label for="autoStartSites">预载自动开启网站 <span id="siteCountBadge" class="label-note"></span></label>
+                <button id="resetAutoStartSitesBtn" class="inline-action" type="button">恢复默认站点</button>
+              </div>
+              <textarea id="autoStartSites" rows="4" placeholder="youtube.com&#10;twitch.tv&#10;thisamericanlife.org"></textarea>
+              <span class="field-note">每行一个域名，仅前台播放且识别为非中文视频/播客时自动触发。</span>
+            </div>
+
+            <div class="field">
+              <label for="ruleSubscriptionUrl">远程规则订阅 URL <span class="label-note">兼容 KISS Translator kiss-rules.json</span></label>
+              <div class="secret-row">
+                <input id="ruleSubscriptionUrl" type="url" placeholder="https://fishjar.github.io/kiss-rules/kiss-rules.json" />
+                <button id="syncRulesBtn" class="btn secondary" type="button" disabled>立即同步</button>
+              </div>
+              <span id="ruleSyncStatus" class="field-note">内置常见阅读/视频站点规则；填入订阅地址后每 24 小时自动同步。</span>
+            </div>
+
+            <div class="divider"></div>
+
+            <div class="field">
+              <label for="glossaryPrompt">专属术语表 / 人名对照</label>
+              <input id="glossaryPrompt" type="text" placeholder="例: NVIDIA=英伟达, Jensen Huang=黄仁勋, TSMC=台积电" />
+            </div>
+
+            <div class="field">
+              <label for="customSystemPrompt">沉浸式翻译附加风格要求 <span class="label-note">可选 · 自动保持 OpenAI 前缀缓存</span></label>
+              <textarea id="customSystemPrompt" rows="3" placeholder="例：偏向财经/政经听证会口语风格；遇到打断和反问保留紧凑语气。"></textarea>
+            </div>
+          </div>
+        </section>
+
+        <!-- SECTION 6: Storage, Cache & Danger Zone -->
+        <section id="sec-data" class="section-block">
+          <div class="section-header">
+            <h3>缓存与重置</h3>
+            <p class="section-desc">管理本地翻译缓存，或将全部配置恢复为出厂默认值。</p>
+          </div>
+
+          <div class="panel">
+            <div class="action-row">
+              <div class="action-copy">
+                <span class="switch-title">本地字幕翻译缓存</span>
+                <span id="translationCacheStats" class="switch-sub">本地翻译缓存：读取中...</span>
+              </div>
+              <button id="clearTranslationCacheBtn" class="btn ghost" type="button">清空翻译缓存</button>
+            </div>
+
+            <div class="divider"></div>
+
+            <div class="action-row danger-row">
+              <div class="action-copy">
+                <span class="switch-title danger-title">重置全部配置并清除密钥</span>
+                <span class="switch-sub">不可恢复：将清空 OpenAI / ChatECNU / 自定义 API Key、本地配对令牌及所有自定义参数。</span>
+              </div>
+              <button id="restoreDefaultsBtn" class="btn ghost danger-ghost" type="button" disabled>重置配置并清除 Key</button>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Floating Sonner-style Toast (zero layout shift, smooth transition) -->
+  <div id="globalToast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="options.js"></script>
+</body>
+</html>

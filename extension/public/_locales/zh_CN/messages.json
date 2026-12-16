@@ -1,0 +1,16 @@
+{
+  "sourceAuto": { "message": "自动检测任意语言" },
+  "delayHint": { "message": "直播 DVR 启动时最多回退一次。捕获可延迟 0–60 秒，15 秒起分批预译，单阶段同传除外。通话选 0 秒。" },
+  "extName": {
+    "message": "PreCue — 视频前瞻双语字幕与网页翻译",
+    "description": "Extension name shown in Chrome Web Store and chrome://extensions"
+  },
+  "extDescription": {
+    "message": "为任意网页视频、播客与直播提供提前预译无感双语字幕、中文配音及沉浸式网页对照翻译，支持免 Key Google/微软、云端 AI 与本地 Apple Silicon MLX。",
+    "description": "Extension description shown in Chrome Web Store and chrome://extensions"
+  },
+  "extActionTitle": {
+    "message": "PreCue 前瞻双语字幕",
+    "description": "Toolbar icon tooltip"
+  }
+}
